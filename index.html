@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Live coin charts</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coin charts"><meta name="theme-color" content="#1240e0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231240e0'/%3E%3Cpath d='M9 8v16M9 12h0M16 6v20M23 10v12' stroke='%23fff' stroke-width='1.6'/%3E%3Crect x='7' y='12' width='4' height='8' fill='%23fff'/%3E%3Crect x='14' y='9' width='4' height='11' fill='%23fff'/%3E%3Crect x='21' y='13' width='4' height='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b0b,#eef0f6);--mut:light-dark(#5d6170,#9aa0b4);--line:light-dark(#e3e6ef,#20263a);--pale:light-dark(#eef2ff,#121a33);--cob:#1240e0;--sup:light-dark(#0f766e,#2dd4bf);--res:light-dark(#c2410c,#fb923c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,.px{font-family:"Space Grotesk",Inter,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.strip{background:var(--cob);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 12px}
+.strip .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.strip h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05;font-weight:600}
+#live{font-size:14px;color:#dbe3ff;text-align:right;font-variant-numeric:tabular-nums}
+#live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dd3fc;margin-right:6px}
+#live.off i{background:#fdba74}
+.mkt{background:var(--pale);border-bottom:1px solid var(--line)}
+.mkt .wrap{display:flex;flex-wrap:wrap;gap:4px 22px;padding-block:8px;font-size:14px;color:var(--mut)}.mkt b{color:var(--ink);font-weight:600}
+.coins{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;max-width:1240px;margin:0 auto;scroll-snap-type:x proximity}
+.coins button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;min-height:48px;text-align:left;line-height:1.2;font-variant-numeric:tabular-nums}
+.coins b{display:block;font-family:"Space Grotesk",sans-serif;font-size:16px}.coins span{font-size:13px;color:var(--mut)}
+.coins button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}.coins button[aria-pressed=true] span{color:#dbe3ff}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-bottom:4px}
+.head h2{margin:0;font-size:clamp(28px,6vw,42px);line-height:1.05;font-weight:600}
+#price{font-size:clamp(24px,5.4vw,34px);font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--sup)}.dn{color:var(--res)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);padding-bottom:10px;font-variant-numeric:tabular-nums}
+.facts b{color:var(--ink);font-weight:600}.facts .s b{color:var(--sup)}.facts .r b{color:var(--res)}
+.tfs{display:flex;gap:6px;margin:0 0 10px}
+.tfs button{flex:1 1 0;max-width:110px;min-height:44px;border:1px solid var(--line);background:var(--pale);border-radius:10px;font-weight:600}
+.tfs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.box{position:relative;height:clamp(380px,60vh,640px);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#chart{position:absolute;inset:0;z-index:1}#bands{position:absolute;inset:0;z-index:0;pointer-events:none}#bands div{position:absolute;left:0}
+.legend{position:absolute;z-index:2;left:10px;top:8px;font-size:13px;color:var(--mut);pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
+.legend b{color:var(--ink);font-weight:500}
+form{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
+input{flex:1 1 140px;max-width:260px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;text-transform:uppercase}
+form button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--pale);padding:0 16px;font-weight:600}
+#msg{font-size:14px;color:var(--mut);min-height:22px}
+.note{font-size:14px;color:var(--mut);padding:6px 0 28px;max-width:72ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="strip"><div class="wrap"><h1>Live coin charts</h1><div id="live" class="off"><i></i><span id="liveT">connecting…</span></div></div></header>
+<section class="mkt" aria-label="Market"><div class="wrap"><span>Fear &amp; Greed <b id="mFg">–</b></span><span>BTC dominance <b id="mDom">–</b></span><span>Total market 24h <b id="mTot">–</b></span></div></section>
+<nav class="coins" id="coins" aria-label="Coins"></nav>
+<main class="wrap">
+  <div class="head"><h2 id="title">&nbsp;</h2><span id="price">–</span><span id="chg"></span></div>
+  <div class="facts" id="facts"></div>
+  <div class="tfs" id="tfs" role="group" aria-label="Timeframe"><button data-tf="15m">15m</button><button data-tf="1H">1H</button><button data-tf="4H">4H</button><button data-tf="1D">1D</button></div>
+  <div class="box"><div id="bands"></div><div id="chart"></div><div class="legend" id="legend"></div></div>
+  <form id="add"><input id="sym" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Add a coin, e.g. SOL" aria-label="Coin to add"><button>Add</button><button type="button" id="rem">Remove this coin</button></form>
+  <div id="msg" role="status"></div>
+  <p class="note">Prices and candles come straight from Bitget futures (daily history and back-up: Gate). Green = support, orange = resistance, grey = price inside a zone, dashed = daily zone. "4x" means price turned there 4 times. Zones use closed candles only; they are a map, not a signal: in about 24,000 past cases such levels did no better than similar coins. Not buy/sell advice.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+// The same rules as zones2.py (display only, never a signal). tests/test_live_zones.py checks that both give equal zones.
+// zones2(c, tf, price): c = closed candles [t, o, h, l, c, v], oldest first -> [{lo, hi, n, x}]
+(function (root) {
+  const RULES = {'15m': [6, 0.010, 0.006], '1H': [6, 0.015, 0.010], '4H': [6, 0.025, 0.020], '1D': [4, 0.060, 0.030]};
+  function turns(c, side, move) {
+    const out = [], n = c.length;
+    for (let i = side; i < n - side; i++) {
+      const hi = c[i][2], lo = c[i][3];
+      let top = true, bot = true;
+      for (let j = i - side; j <= i + side; j++) { if (c[j][2] > hi) top = false; if (c[j][3] < lo) bot = false; }
+      if (top) for (let j = i + 1; j < n; j++) { if (c[j][2] > hi) break; if (c[j][3] <= hi * (1 - move)) { out.push([i, hi]); break; } }
+      if (bot) for (let j = i + 1; j < n; j++) { if (c[j][3] < lo) break; if (c[j][2] >= lo * (1 + move)) { out.push([i, lo]); break; } }
+    }
+    return out;
+  }
+  function crosses(cl, lo, hi) {
+    let x = 0, last = 0;
+    for (const v of cl) { const s = v > hi ? 1 : v < lo ? -1 : 0; if (s && last && s !== last) x++; last = s || last; }
+    return x;
+  }
+  function avgRange(c, n) {
+    n = Math.min(n, c.length - 1); let s = 0;
+    for (let i = c.length - n; i < c.length; i++) s += Math.max(c[i][2] - c[i][3], Math.abs(c[i][2] - c[i - 1][4]), Math.abs(c[i][3] - c[i - 1][4]));
+    return n < 1 ? 0 : s / n;
+  }
+  function zones2(c, tf, price) {
+    const [side, move, width] = RULES[tf];
+    if (c.length < 2 * side + 2) return [];
+    if (price === undefined) price = c[c.length - 1][4];
+    const groups = [];
+    for (const t of turns(c, side, move).sort((a, b) => a[1] - b[1] || a[0] - b[0])) {
+      const g = groups[groups.length - 1];
+      if (g && t[1] <= g[0][1] * (1 + width)) g.push(t); else groups.push([t]);
+    }
+    const good = [];
+    for (const g of groups) {
+      const lo = g[0][1], hi = g[g.length - 1][1], first = Math.min(...g.map(t => t[0]));
+      const x = crosses(c.slice(first).map(r => r[4]), lo, hi);
+      if (g.length >= 2 && x <= Math.max(3, g.length)) good.push({lo, hi, n: g.length, x});
+    }
+    const gap = 1.5 * avgRange(c, 20), mid = z => (z.lo + z.hi) / 2, out = good.filter(z => z.lo <= price && price <= z.hi);
+    for (const L of [good.filter(z => z.hi < price).sort((a, b) => b.hi - a.hi), good.filter(z => z.lo > price).sort((a, b) => a.lo - b.lo)]) {
+      const kept = [];
+      for (const z of L) if (kept.length < 2 && kept.every(y => Math.abs(mid(z) - mid(y)) >= gap)) kept.push(z);
+      out.push(...kept);
+    }
+    return out.sort((a, b) => a.lo - b.lo);
+  }
+  root.zones2 = zones2;
+  if (typeof module !== 'undefined') module.exports = zones2;
+})(typeof window === 'undefined' ? globalThis : window);
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),LC=window.LightweightCharts;
+const TF={'15m':{b:'15m',g:'15m',s:900,n:672},'1H':{b:'1H',g:'1h',s:3600,n:720},'4H':{b:'4H',g:'4h',s:14400,n:540},'1D':{b:'1Dutc',g:'1d',s:86400,n:360}};
+const VIEW={'15m':160,'1H':150,'4H':120,'1D':120},DEF=['BTC','ETH'];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let coins=store.get('coins',DEF),coin=0,tf=store.get('tf','4H'),chart,cs,vs,lines=[],bands=[],run=0,lastOk=0;
+if(!Array.isArray(coins)||!coins.length)coins=DEF.slice();if(!TF[tf])tf='4H';
+const tick={},cache={};                       // tick[sym]={p,ch}; cache[sym+tf]={c:[...],z:[...],src}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const prec=p=>Math.max(2,3-Math.floor(Math.log10(p)));
+const fmt=(x,p)=>Number.isFinite(x)?x.toLocaleString('en-GB',{minimumFractionDigits:p,maximumFractionDigits:p}):'n/a';
+const pct=(a,b)=>((a/b-1)*100).toFixed(1).replace(/^(?!-)/,'+')+'%';
+const vol=x=>x>=1e6?(x/1e6).toFixed(1)+'m':x>=1e3?(x/1e3).toFixed(0)+'k':String(Math.round(x));
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const pal=()=>dark()?{mut:'#9aa0b4',grid:'#1b2134',up:'#4c9bf0',dn:'#6f7586',S:'#2dd4bf',R:'#fb923c',IN:'#9aa0b4'}:{mut:'#5d6170',grid:'#eef0f5',up:'#2a78d6',dn:'#9a9a94',S:'#0f766e',R:'#c2410c',IN:'#7b7f8c'};
+async function get(u){const a=new AbortController(),t=setTimeout(()=>a.abort(),9000);try{const r=await fetch(u,{signal:a.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const num=r=>r.every(Number.isFinite)&&r[4]>0;
+async function bitget(s,t,n){const d=await get(`https://api.bitget.com/api/v2/mix/market/candles?symbol=${s}USDT&granularity=${TF[t].b}&limit=${n}&productType=usdt-futures`);return(d.data||[]).map(x=>[x[0]/1000,+x[1],+x[2],+x[3],+x[4],+x[6]]).filter(num)}
+async function gate(s,t,n){const d=await get(`https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=${s}_USDT&interval=${TF[t].g}&limit=${n}`);return(Array.isArray(d)?d:[]).map(x=>[x.t,+x.o,+x.h,+x.l,+x.c,+x.sum||0]).filter(num)}
+async function candles(s,t,n){
+  let a=[],src='Bitget';try{a=await bitget(s,t,n)}catch{}
+  if(a.length<Math.min(n,200)&&n>5){let g=[];try{g=await gate(s,t,n)}catch{}
+    if(!a.length){a=g;src='Gate'}
+    else if(g.length){const m=new Map(a.map(r=>[r[0],r])),both=g.filter(r=>m.has(r[0])).pop();
+      if(both&&Math.abs(both[4]/m.get(both[0])[4]-1)<=.05){for(const r of g)if(!m.has(r[0]))m.set(r[0],r);a=[...m.values()]}}}
+  else if(!a.length)try{a=await gate(s,t,n);src='Gate'}catch{}
+  return{c:a.sort((x,y)=>x[0]-y[0]).slice(-n),src};
+}
+const closed=(c,t)=>c.filter(r=>r[0]+TF[t].s<=Date.now()/1000);
+function zones(k,t){const o=cache[k];const c=closed(o.c,t);if(o.zt===c.length&&o.zl===c.at(-1)?.[0])return;o.zt=c.length;o.zl=c.at(-1)?.[0];o.z=c.length>=60?window.zones2(c,t,o.c.at(-1)[4]):[]}
+async function load(s,t){const k=s+t;if(cache[k]&&Date.now()-cache[k].at<6e4)return cache[k];const r=await candles(s,t,TF[t].n+1);if(!r.c.length)throw new Error('no candles');cache[k]={...r,z:[],at:Date.now()};zones(k,t);return cache[k]}
+const cur=()=>cache[coins[coin]+tf];
+const kind=(z,p)=>z.lo<=p&&p<=z.hi?'IN':z.lo>p?'R':'S';
+function chips(){$('coins').innerHTML=coins.map((s,k)=>{const x=tick[s];return `<button data-k="${k}" aria-pressed="${k===coin}"><b>${esc(s)}</b><span>${x?fmt(x.p,prec(x.p))+' · '+(x.ch>=0?'+':'')+x.ch.toFixed(1)+'%':'…'}</span></button>`}).join('')}
+function facts(){
+  const s=coins[coin],x=tick[s],o=cur();$('title').textContent=s;
+  const p=x?.p??o?.c.at(-1)?.[4];if(!p){$('price').textContent='–';$('chg').textContent='';$('facts').textContent='';return}
+  const d=prec(p);$('price').textContent='$'+fmt(p,d);
+  if(x){$('chg').textContent=(x.ch>=0?'+':'')+x.ch.toFixed(2)+'% 24h';$('chg').className=x.ch>=0?'up':'dn'}
+  const z=o?.z||[],S=z.filter(q=>q.hi<p).sort((a,b)=>b.hi-a.hi)[0],R=z.filter(q=>q.lo>p).sort((a,b)=>a.lo-b.lo)[0],I=z.find(q=>kind(q,p)==='IN'),f=[];
+  if(I)f.push(`<span>Inside zone <b>$${fmt(I.lo,d)}–${fmt(I.hi,d)}</b> · ${I.n}x</span>`);
+  f.push(S?`<span class="s">Support <b>$${fmt(S.hi,d)}</b> ${pct(S.hi,p)} · ${S.n}x</span>`:'<span>No support zone below</span>');
+  f.push(R?`<span class="r">Resistance <b>$${fmt(R.lo,d)}</b> ${pct(R.lo,p)} · ${R.n}x</span>`:'<span>No resistance zone above</span>');
+  if(o)f.push(`<span>${esc(o.src)}</span>`);$('facts').innerHTML=f.join('');
+}
+function legend(bar){const o=cur(),r=bar||o?.c.at(-1);if(!r){$('legend').textContent='';return}const d=prec(r[4]);$('legend').innerHTML=`O <b>${fmt(r[1],d)}</b> H <b>${fmt(r[2],d)}</b> L <b>${fmt(r[3],d)}</b> C <b>${fmt(r[4],d)}</b> <b>${pct(r[4],r[1])}</b> · Vol <b>$${vol(r[5])}</b>`}
+const bar=r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}),vbar=(r,P)=>({time:r[0],value:r[5],color:(r[4]>=r[1]?P.up:P.dn)+'55'});
+function drawZones(){
+  const o=cur(),P=pal(),p=o.c.at(-1)[4],D=cache[coins[coin]+'1D'];lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];
+  const add=(z,major)=>{const k=kind(z,p);bands.push({lo:z.lo,hi:z.hi,c:P[k],d:major});
+    lines.push(cs.createPriceLine({price:k==='R'?z.lo:z.hi,color:P[k],lineWidth:major?1:2,lineStyle:major?LC.LineStyle.Dashed:LC.LineStyle.Solid,axisLabelVisible:true,title:(major?'1D ':'')+(k==='S'?'S ':k==='R'?'R ':'In ')+z.n+'x'}))};
+  for(const z of o.z)add(z,false);if(tf!=='1D'&&D)for(const z of D.z)if(z.n>=3)add(z,true);
+  $('bands').innerHTML=bands.map(b=>`<div style="background:${b.c}${b.d?'14':'2e'};${b.d?`border-top:2px dashed ${b.c};border-bottom:2px dashed ${b.c}`:''}"></div>`).join('');
+}
+function draw(){
+  const o=cur(),P=pal(),d=prec(o.c.at(-1)[4]);
+  cs.applyOptions({upColor:P.up,downColor:P.dn,wickUpColor:P.up,wickDownColor:P.dn,borderVisible:false,priceFormat:{type:'price',precision:d,minMove:Math.pow(10,-d)}});
+  chart.applyOptions({layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:P.mut},grid:{vertLines:{color:P.grid},horzLines:{color:P.grid}},timeScale:{timeVisible:tf!=='1D',secondsVisible:false}});
+  cs.setData(o.c.map(bar));vs.setData(o.c.map(r=>vbar(r,P)));drawZones();
+  const n=o.c.length;chart.timeScale().setVisibleLogicalRange({from:n-VIEW[tf],to:n+4});legend();facts();
+}
+async function show(){
+  const id=++run,s=coins[coin];store.set('tf',tf);document.querySelectorAll('#tfs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===tf));chips();facts();
+  const n=$('coins'),b=n.children[coin];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-16;
+  $('msg').textContent=cur()?'':'Loading '+s+'…';
+  try{await load(s,tf);if(id!==run)return;$('msg').textContent='';draw();load(s,'1D').then(()=>{if(id===run&&tf!=='1D')drawZones()}).catch(()=>{})}
+  catch{if(id!==run)return;cs.setData([]);vs.setData([]);lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];$('bands').innerHTML='';legend();$('msg').textContent='No futures data for '+s+' on Bitget or Gate right now.'}
+}
+async function beat(){                      // every 5 s: the newest candles of the open chart
+  if(document.hidden)return;const s=coins[coin],t=tf,k=s+t,o=cache[k];if(!o)return;
+  try{const f=o.src==='Gate'?gate:bitget,r=(await f(s,t,3)).sort((a,b)=>a[0]-b[0]);if(!r.length)throw 0;
+    if(r[0][0]>o.c.at(-1)[0]){delete cache[k];return show()}          // the phone slept: load again without a gap
+    const m=new Map(o.c.map(x=>[x[0],x]));r.forEach(x=>m.set(x[0],x));o.c=[...m.values()].sort((a,b)=>a[0]-b[0]);lastOk=Date.now();o.at=Date.now();
+    const z=o.zl;zones(k,t);if(s!==coins[coin]||t!==tf)return;const P=pal();
+    for(const x of r){cs.update(bar(x));vs.update(vbar(x,P))}
+    const now=o.c.at(-1)[4];tick[s]={...(tick[s]||{ch:NaN}),p:now};if(z!==o.zl||bands.some((b,i)=>b.c!==P[kind(b,now)]))drawZones();legend();facts()}
+  catch{}
+}
+async function ticks(){                     // every 15 s: price and 24 h change of all coins on the list
+  if(document.hidden)return;
+  await Promise.all(coins.map(async s=>{try{const x=(await get(`https://api.bitget.com/api/v2/mix/market/ticker?symbol=${s}USDT&productType=usdt-futures`)).data[0];if(+x.lastPr>0){tick[s]={p:+x.lastPr,ch:+x.change24h*100};lastOk=Date.now()}}
+    catch{try{const y=(await get(`https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=${s}_USDT`))[0];if(+y.last>0){tick[s]={p:+y.last,ch:+y.change_percentage};lastOk=Date.now()}}catch{}}}));chips();facts();
+}
+async function market(){
+  let ok=true;
+  try{const f=(await get('https://api.alternative.me/fng/?limit=1')).data[0];$('mFg').textContent=f.value+' '+f.value_classification}catch{}
+  try{const g=(await get('https://api.coingecko.com/api/v3/global')).data;$('mDom').textContent=g.market_cap_percentage.btc.toFixed(1)+'%';const c=g.market_cap_change_percentage_24h_usd;$('mTot').textContent=(c>=0?'+':'')+c.toFixed(1)+'%'}catch{ok=false}
+  setTimeout(market,ok?6e5:6e4);
+}
+function clock(){const ok=Date.now()-lastOk<3e4;$('live').className=ok?'':'off';$('liveT').textContent=lastOk?(ok?'Live · ':'Not updating since ')+new Date(lastOk).toLocaleTimeString('en-GB'):'connecting…'}
+function loop(){if(bands.length){const w=chart.timeScale().width(),e=$('bands').children;bands.forEach((b,i)=>{const a=cs.priceToCoordinate(b.hi),z=cs.priceToCoordinate(b.lo),x=e[i];if(!x)return;if(a===null||z===null){x.style.display='none';return}x.style.display='block';x.style.top=Math.min(a,z)+'px';x.style.height=Math.max(3,Math.abs(z-a))+'px';x.style.width=w+'px'})}requestAnimationFrame(loop)}
+function start(){
+  if(!LC){$('msg').textContent='The chart library did not load. Please reload the page.';return}
+  chart=LC.createChart($('chart'),{autoSize:true,crosshair:{mode:LC.CrosshairMode.Normal},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.22}},timeScale:{borderVisible:false,rightOffset:4},layout:{fontFamily:'Inter, system-ui, sans-serif'}});
+  cs=chart.addCandlestickSeries({priceLineVisible:true,lastValueVisible:true});vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});chart.priceScale('').applyOptions({scaleMargins:{top:.82,bottom:0}});
+  chart.subscribeCrosshairMove(e=>legend(e.time?cur()?.c.find(x=>x[0]===e.time):null));
+  $('coins').addEventListener('click',e=>{const b=e.target.closest('button');if(b){coin=+b.dataset.k;show()}});
+  $('tfs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tf=b.dataset.tf;show()}});
+  $('add').addEventListener('submit',async e=>{e.preventDefault();const s=$('sym').value.trim().toUpperCase().replace(/USDT$/,'').replace(/[^A-Z0-9]/g,'');if(!s)return;
+    if(coins.includes(s)){coin=coins.indexOf(s);$('sym').value='';return show()}if(coins.length>=20){$('msg').textContent='The list is full (20 coins).';return}
+    $('msg').textContent='Looking for '+s+'…';const r=await candles(s,'1H',60);if(!r.c.length){$('msg').textContent=s+' has no futures on Bitget or Gate.';return}
+    coins.push(s);store.set('coins',coins);coin=coins.length-1;$('sym').value='';$('sym').blur();show();ticks()});
+  $('rem').addEventListener('click',()=>{if(coins.length<2)return;const s=coins.splice(coin,1)[0];store.set('coins',coins);coin=Math.min(coin,coins.length-1);show().then(()=>{$('msg').textContent=s+' removed.'})});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>cur()&&draw());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){beat();ticks()}});
+  show();ticks();market();loop();setInterval(beat,5000);setInterval(ticks,15000);setInterval(clock,1000);
+}
+start();
+}
+</script></body></html>
