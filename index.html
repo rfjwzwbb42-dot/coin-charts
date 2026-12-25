@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b0b,#eef0f6);--mut:light-dark(#565a69,#9aa0b4);--line:light-dark(#e0e4ee,#20263a);--pale:light-dark(#eef2ff,#121a33);--cob:#1240e0;--sup:light-dark(#0f766e,#2dd4bf);--res:light-dark(#b93a08,#fb923c);--nav:58px;--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px))}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b0b,#eef0f6);--mut:light-dark(#565a69,#9aa0b4);--line:light-dark(#e0e4ee,#20263a);--pale:light-dark(#eef2ff,#121a33);--cob:#1240e0;--sup:light-dark(#0f766e,#2dd4bf);--res:light-dark(#b93a08,#fb923c);--liq:light-dark(#7a3ff2,#9b7bf7);--nav:58px;--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px);overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
@@ -32,8 +32,13 @@ h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0
 #chart{position:absolute;inset:0;z-index:1}#bands{position:absolute;inset:0;z-index:0;pointer-events:none}#bands div{position:absolute;left:0}
 #legend{position:absolute;z-index:2;left:6px;top:6px;max-width:calc(100% - 62px);font-size:13px;color:var(--mut);pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:3px 8px;border-radius:8px}#legend b{color:var(--ink);font-weight:500}
 .tfs #full{flex:0 0 44px;display:grid;place-items:center;background:var(--bg)}
+#map{position:absolute;left:0;top:0;z-index:1;pointer-events:none}.vs{margin-top:-2px;align-items:center}.vs span{font-size:14px;color:var(--mut);padding-left:4px}.vs button{padding:0 4px}body.full .vs{display:none}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:7px 0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}.pl b{font-weight:600}.pl .n{text-align:right}.pl i{grid-column:1/3;display:flex;gap:2px;height:9px}.pl i i{display:block;height:100%;background:var(--liq);border-radius:0 4px 4px 0}.pl i i+i,.pl i .f{opacity:.55}.pl .dim{grid-column:1/3;font-size:14px;line-height:1.35}
+.pl.now{padding:4px 0;border-block:1px solid var(--line);background:var(--pale);margin-inline:-6px;padding-inline:6px}.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:13px;font-weight:600;color:var(--ink);background:var(--bg)}.tag.S{color:var(--sup)}.tag.R{color:var(--res)}
+.seg{display:flex;gap:6px;margin:4px 0 6px}.seg button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:2px 0 4px}.key i{display:inline-block;width:12px;height:9px;border-radius:0 3px 3px 0;background:var(--liq);margin-right:5px}.key i.f{opacity:.55}
 body.full{overflow:hidden}body.full .box{position:fixed;inset:0;z-index:50;height:auto;border:0;border-radius:0;padding:0}
-body.full .box #chart,body.full .box #bands{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(56px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+body.full .box #chart,body.full .box #bands,body.full .box #map{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(56px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
 body.full #legend{top:calc(env(safe-area-inset-top,0px) + 6px);left:calc(env(safe-area-inset-left,0px) + 6px)}
 body.full .tfs{position:fixed;z-index:51;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:calc(env(safe-area-inset-left,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);margin:0}
 #zones{padding:10px 0 2px;display:grid;gap:3px}#zones b{font-weight:600}.s b{color:var(--sup)}.r2 b{color:var(--res)}
@@ -60,11 +65,18 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 <div class="r"><span class="big" id="price">–</span><span id="chg"></span></div></div></header>
 <nav class="chips" id="coins" aria-label="My coins"></nav>
 <main class="wrap">
-<div class="top"><div><span>Market cap</span><b id="mc">…</b></div><div><span>Futures volume 24h</span><b id="vol">…</b></div><div><span>Cost to sell $1K</span><b id="liq">…</b></div></div>
+<div class="top"><div><span>Market cap</span><b id="mc">…</b></div><div><span>Futures vol. 24h</span><b id="vol">…</b></div><div><span>Cost to sell $1K</span><b id="liq">…</b></div></div>
 <div class="tfs" id="tfs" role="group" aria-label="Timeframe"><button data-tf="1m">1m</button><button data-tf="15m">15m</button><button data-tf="1H">1H</button><button data-tf="4H">4H</button><button data-tf="1D">1D</button><button id="full" type="button" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2H2v5M11 2h5v5M7 16H2v-5M11 16h5v-5"/></svg></button></div>
-<div class="box"><div id="bands"></div><div id="chart"></div><div id="legend" hidden></div></div>
+<div class="tfs vs" id="views" role="group" aria-label="What the chart shows"><button data-v="L">Levels</button><span>Orders:</span><button data-v="spot">Spot</button><button data-v="fut">Futures</button><button data-v="B">Both</button></div>
+<div class="box"><div id="bands"></div><div id="chart"></div><canvas id="map"></canvas><div id="legend" hidden></div></div>
 <div id="cmsg" class="dim" role="status"></div>
-<div id="zones"></div>
+<section id="lq" hidden><h2 id="lqH">Where the orders wait</h2><div id="lqS" class="dim"></div><div id="lqK" class="key" hidden><span><i></i>spot</span><span><i class="f"></i>futures</span></div><div id="lqL"></div>
+<h2>Change while you watch</h2><div class="seg" id="wins" role="group" aria-label="Compare with"><button data-w="1">1 min</button><button data-w="5">5 min</button><button data-w="15">15 min</button><button data-w="60">1 hour</button></div><div id="lqC"></div>
+<h2>Where few orders wait</h2><div id="lqT"></div>
+<h2>Really bought and sold</h2><table><thead><tr><th></th><th>1 hour</th><th>4 hours</th></tr></thead><tbody id="lqF"></tbody></table><p class="dim" id="lqFn" style="margin:6px 0 0"></p>
+<details><summary>What this map can see</summary><div id="lqV"></div></details>
+<p class="foot">This map shows, it does not predict. In our tests big waiting orders did not hold the price, and orders, open interest and aggressive trading together did not tell a bounce from a break.</p></section>
+<h2 id="zonesH" hidden>Support and resistance</h2><div id="zones"></div>
 <h2>Orders waiting on the way</h2><div id="wall"></div>
 <h2>What changed</h2><table><thead><tr><th></th><th>1 hour</th><th>4 hours</th><th>24 hours</th></tr></thead><tbody id="changes"></tbody></table><p class="say" id="say"></p>
 <h2>How easy is it to sell?</h2><dl id="sell"></dl>
@@ -79,19 +91,23 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 <section id="tMarket" hidden><header class="band"><div class="wrap"><h1>Market</h1><small id="hotT">loading…</small></div></header><main class="wrap">
 <dl id="mkt" style="padding-top:8px"><div><dt>Bitcoin Fear &amp; Greed</dt><dd id="mFg">–</dd></div><div><dt>BTC dominance</dt><dd id="mDom">–</dd></div><div><dt>Total market, 24h</dt><dd id="mTot">–</dd></div></dl>
 <h2>Interesting now</h2><p class="dim" style="margin:0">Places to look, not signals. From the 50 most traded coins on Bitget futures.</p><ul class="list" id="hot"></ul>
-<details id="how"><summary>How to read this page</summary><p class="dim">Version 7, 25 December 2026</p>
+<details id="how"><summary>How to read this page</summary><p class="dim">Version 8, 25 December 2026</p>
 <p><b>Support and resistance.</b> One map per coin, the same on every timeframe. S1 is the nearest support, R1 the nearest resistance. A solid line with a band means the price turned there two or more times. A dashed line is a single high or low that no 4-hour candle has closed beyond since. More turns do not make a level stronger.</p>
 <p><b>Freshness.</b> The map is worked out again each time a 4-hour candle closes. When the price goes through a support, the line becomes resistance; levels the price keeps crossing disappear.</p>
 <p><b>All exchanges together.</b> Futures volume and open interest of nine big exchanges: Binance, Bybit, OKX, Bitget, Gate, MEXC, Hyperliquid, BingX and KuCoin. From CoinGecko, refreshed every 30 minutes. Smaller exchanges are left out on purpose: some report volumes that are hard to believe. Exchanges report their own numbers.</p>
 <p><b>Open interest against market cap.</b> How big the open futures positions are compared with the value of the coin. A high number means a lot of borrowed money on a small coin: moves can be violent, up or down.</p>
 <p><b>Orders waiting on the way.</b> The money in Bitget's order book between the price and S1 or R1. A small amount means an ordinary order can push the price there. It does not say which way it will go.</p>
+<p><b>Order map (Orders: Spot, Futures, Both).</b> The violet bars beside the candles show how much money waits at each price, added up over the exchanges that answer. Longer and darker means more. The list shows the three biggest places above and below the price (0.3% wide). "At S1" means the place lies on a support of our map. A round price like 800 attracts orders by itself.</p>
+<p><b>Growing, shrinking, moves with the price.</b> The page compares its own looks, every 30 seconds, only while it is open. If orders disappear at a price that was never reached, they were pulled. If the price was there, nobody can tell from outside whether they were filled or pulled.</p>
+<p><b>What the map cannot see.</b> Every exchange shows only a part of its book, hidden orders are never shown, and some exchanges do not answer a web page. Missing data are named, never counted as zero. MEXC is not added: on 25 December its shown orders were 2.4 times a whole day of its own trading.</p>
+<p><b>Data use.</b> The order map loads about 10 to 30 MB an hour while it is open. "Levels" needs very little.</p>
 <p><b>Candles.</b> Touch and hold a candle to see its numbers. "This candle" and "24h" cover different times, so they can point in different directions.</p>
 <p><b>Open interest</b> is the number of coins in open futures positions. Price up with open interest down means positions were closed during the rise. It does not say what comes next.</p>
 <p><b>Volume, times normal</b> compares the last 1, 4 or 24 hours with the average of the 7 days before.</p>
 <p><b>Selling</b> uses the orders waiting on Bitget futures at this moment, before fees. Selling the coin itself on a spot exchange can cost more or less, and orders can disappear quickly.</p>
 <p><b>Interesting now</b> lists coins 0–3% above a support with two or more turns (without a big move in the last day), coins with at least 2.5 times their usual volume while the price moved less than 8%, and the biggest 24-hour moves, which have already happened.</p>
 <p><b>Not on this page:</b> who holds the coin, token unlocks and news. Check those before you trust a small coin.</p>
-<p><b>Sources.</b> Bitget futures (Gate as back-up, for daily history and for liquidations), CoinGecko for market cap and supply, Alternative.me for Fear &amp; Greed.</p></details></main></section>
+<p><b>Sources.</b> Bitget futures (Gate as back-up, for daily history and for liquidations), Binance, OKX, Coinbase, Kraken, Gate, Bitget, Hyperliquid and, where they answer your phone, Bybit and Binance futures for the order map, CoinGecko for market cap and supply, Alternative.me for Fear &amp; Greed.</p></details></main></section>
 <nav class="tabs" aria-label="Pages"><div><button data-t="Chart" aria-current="page">Chart</button><button data-t="Coins">My coins</button><button data-t="Market">Market</button></div></nav>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -165,14 +181,113 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 
 </script>
 <script>
+// Waiting orders of many exchanges for one coin: read, put on one price scale, and described. Shows, does not predict.
+// Pure functions work without a browser (tests/test_live_books.py). Money = price x coins, in dollars.
+const LIQ=(()=>{
+const STEP=.0005,HALF=400,NB=2*HALF,W=6;       // steps of 0.05% around a fixed reference price, +/-20%; a "pile" is 0.3% wide
+const FAC=[1,1e3,1e-3,1e6,1e-6,1e4,1e-4];
+const num=l=>(Array.isArray(l)?l:[]).map(r=>Array.isArray(r)?[+r[0],+r[1]]:[+(r.p??r.px),+(r.s??r.sz)]).filter(r=>r[0]>0&&r[1]>0);
+const make=(b,a,fullB,fullA)=>{b=num(b).sort((x,y)=>y[0]-x[0]);a=num(a).sort((x,y)=>x[0]-y[0]);if(!b.length||!a.length)throw new Error('HTTP empty');return{b,a,fullB:!!fullB,fullA:!!fullA}};
+const mid=k=>(k.b[0][0]+k.a[0][0])/2;
+// fine book first; a coarser one only adds what lies beyond it. A coarse level holds all orders of its step (buy orders up to the next price, sell orders down to it): [price, coins, step]
+const step=l=>{let d=1/0;for(let i=1;i<Math.min(l.length,40);i++)d=Math.min(d,Math.abs(l[i][0]-l[i-1][0]));return d<1/0?d:0};
+function join(L){const o={...L[0]};for(const k of L.slice(1)){const lb=o.b.at(-1)[0],la=o.a.at(-1)[0],sb=step(k.b),sa=step(k.a),cut=(l,e,s,g)=>l.filter(r=>g*(e-r[0])>e*1e-9).map(r=>{const w=Math.min(s,g*(e-r[0]));return[r[0],s>0?r[1]*w/s:r[1],w]});
+  if(!o.fullB){o.b=o.b.concat(cut(k.b,lb,sb,1));o.fullB=k.fullB}if(!o.fullA){o.a=o.a.concat(cut(k.a,la,sa,-1));o.fullA=k.fullA}}return o}
+const reach=k=>Math.min(k.fullB?1:1-k.b.at(-1)[0]/k.b[0][0],k.fullA?1:k.a.at(-1)[0]/k.a[0][0]-1);
+const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return+((m<1.5?1:m<3.5?2:m<7.5?5:10)*e).toPrecision(6)};
+const dec=x=>x<1e-6?x.toFixed(12).replace(/0+$/,''):String(x);
+
+// ---- where the orders come from. get(url, body?) -> JSON. Each answers {b,a,fullB,fullA} or fails; a failure is never a zero
+const meta={};
+const deep=async(ask,sizes)=>{let k;for(const n of sizes){k=await ask(n);if(reach(k)>=.1)break}return k};
+const SRC=[
+ {id:'bnS',name:'Binance',kind:'spot',vol:async(c,get)=>+(await get(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${c}USDT`)).quoteVolume,names:b=>[b,'1000'+b],load:(c,get)=>deep(async n=>{const d=await get(`https://data-api.binance.vision/api/v3/depth?symbol=${c}USDT&limit=${n}`);return make(d.bids,d.asks,d.bids.length<n,d.asks.length<n)},[1000,5000])},
+ {id:'okS',name:'OKX',kind:'spot',vol:async(c,get)=>+(await get(`https://www.okx.com/api/v5/market/ticker?instId=${c}-USDT`)).data[0].volCcy24h,load:(c,get)=>deep(async n=>{const d=(await get(`https://www.okx.com/api/v5/market/books-full?instId=${c}-USDT&sz=${n}`)).data[0];return make(d.bids,d.asks,d.bids.length<n,d.asks.length<n)},[1000,5000])},
+ {id:'cbS',name:'Coinbase',kind:'spot',slow:1,vol:async(c,get)=>{const d=await get(`https://api.exchange.coinbase.com/products/${c}-USD/stats`);return d.volume*d.last},load:async(c,get)=>{const d=await get(`https://api.exchange.coinbase.com/products/${c}-USD/book?level=2`);return make(d.bids,d.asks,1,1)}},
+ {id:'krS',name:'Kraken',kind:'spot',vol:async(c,get)=>{const d=Object.values((await get(`https://api.kraken.com/0/public/Ticker?pair=${c}USD`)).result)[0];return d.v[1]*d.p[1]},names:b=>[{BTC:'XBT',DOGE:'XDG'}[b]||b],load:async(c,get)=>{const d=Object.values((await get(`https://api.kraken.com/0/public/Depth?pair=${c}USD&count=500`)).result)[0];return make(d.bids,d.asks,d.bids.length<500,d.asks.length<500)}},
+ {id:'gtS',name:'Gate',kind:'spot',vol:async(c,get)=>+(await get(`https://api.gateio.ws/api/v4/spot/tickers?currency_pair=${c}_USDT`))[0].quote_volume,load:async(c,get)=>{const d=await get(`https://api.gateio.ws/api/v4/spot/order_book?currency_pair=${c}_USDT&limit=1000`);return make(d.bids,d.asks,d.bids.length<1000,d.asks.length<1000)}},
+ {id:'bgS',name:'Bitget',kind:'spot',vol:async(c,get)=>+(await get(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${c}USDT`)).data[0].usdtVolume,load:async(c,get)=>join(await Promise.all(['scale0','scale2','scale3'].map(async s=>{const d=(await get(`https://api.bitget.com/api/v2/spot/market/merge-depth?symbol=${c}USDT&precision=${s}&limit=max`)).data;return make(d.bids,d.asks,d.bids.length<100,d.asks.length<100)})))},
+ {id:'byS',name:'Bybit',kind:'spot',phone:1,load:async(c,get)=>{const d=(await get(`https://api.bybit.com/v5/market/orderbook?category=spot&symbol=${c}USDT&limit=200`)).result;return make(d.b,d.a,d.b.length<200,d.a.length<200)}},
+ {id:'bnF',name:'Binance',kind:'fut',phone:1,names:b=>[b,'1000'+b,'1000000'+b],load:async(c,get)=>{const d=await get(`https://fapi.binance.com/fapi/v1/depth?symbol=${c}USDT&limit=1000`);return make(d.bids,d.asks,d.bids.length<1000,d.asks.length<1000)}},
+ {id:'byF',name:'Bybit',kind:'fut',phone:1,names:b=>[b,'1000'+b,'10000'+b,'1000000'+b],load:async(c,get)=>{const d=(await get(`https://api.bybit.com/v5/market/orderbook?category=linear&symbol=${c}USDT&limit=500`)).result;return make(d.b,d.a,d.b.length<500,d.a.length<500)}},
+ {id:'okF',name:'OKX',kind:'fut',load:async(c,get)=>{const m=meta['ok'+c]??=+(await get(`https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=${c}-USDT-SWAP`)).data[0].ctVal;if(!(m>0)){delete meta['ok'+c];throw new Error('HTTP size')}
+   return deep(async n=>{const d=(await get(`https://www.okx.com/api/v5/market/books-full?instId=${c}-USDT-SWAP&sz=${n}`)).data[0],q=l=>l.map(r=>[+r[0],r[1]*m]);return make(q(d.bids),q(d.asks),d.bids.length<n,d.asks.length<n)},[1000,5000])}},
+ {id:'bgF',name:'Bitget',kind:'fut',names:b=>[b,'1000'+b,'1000000'+b,'1M'+b],load:async(c,get)=>join(await Promise.all(['scale0','scale2','scale3'].map(async s=>{const d=(await get(`https://api.bitget.com/api/v2/mix/market/merge-depth?productType=usdt-futures&symbol=${c}USDT&precision=${s}&limit=max`)).data;return make(d.bids,d.asks,d.bids.length<100,d.asks.length<100)})))},
+ {id:'gtF',name:'Gate',kind:'fut',load:async(c,get)=>{const m=meta['gt'+c]??=await get(`https://api.gateio.ws/api/v4/futures/usdt/contracts/${c}_USDT`).then(d=>[+d.quanto_multiplier,+d.last_price]);if(!(m[0]>0)){delete meta['gt'+c];throw new Error('HTTP size')}
+   return join(await Promise.all([0,nice(m[1]*.001)].map(async i=>{const d=await get(`https://api.gateio.ws/api/v4/futures/usdt/order_book?contract=${c}_USDT&limit=300&interval=${dec(i)}`),q=l=>l.map(r=>[+r.p,r.s*m[0]]);return make(q(d.bids),q(d.asks),d.bids.length<300,d.asks.length<300)})))}},
+ {id:'hlF',name:'Hyperliquid',kind:'fut',names:b=>[b,'k'+b],load:async(c,get)=>join(await Promise.all([4,3,2].map(async n=>{const d=(await get('https://api.hyperliquid.xyz/info',{type:'l2Book',coin:c,nSigFigs:n})).levels;return make(d[0],d[1],0,0)})))}];
+
+// orders that were really filled: who paid to trade at once. Rows [start, bought, sold, seconds (300 if missing)] in dollars, newest last
+const FLOW=[
+ {id:'bnS',name:'Binance',kind:'spot',load:async(c,get)=>(await get(`https://data-api.binance.vision/api/v3/klines?symbol=${c}USDT&interval=5m&limit=49`)).map(r=>[r[0]/1e3,+r[10],r[7]-r[10]])},
+ {id:'bgF',name:'Bitget',kind:'fut',load:async(c,get,p)=>(await get(`https://api.bitget.com/api/v2/mix/market/taker-buy-sell?symbol=${c}USDT&period=15m`)).data.map(r=>[r.ts/1e3,r.buyVolume*p,r.sellVolume*p,900]).sort((a,b)=>a[0]-b[0])},
+ {id:'gtF',name:'Gate',kind:'fut',load:async(c,get)=>{const m=meta['gt'+c]??=await get(`https://api.gateio.ws/api/v4/futures/usdt/contracts/${c}_USDT`).then(d=>[+d.quanto_multiplier,+d.last_price]);return(await get(`https://api.gateio.ws/api/v4/futures/usdt/contract_stats?contract=${c}_USDT&interval=5m&limit=49`)).map(r=>[r.time,r.long_taker_size*m[0]*r.mark_price,r.short_taker_size*m[0]*r.mark_price])}},
+ {id:'bnF',name:'Binance',kind:'fut',phone:1,load:async(c,get)=>(await get(`https://fapi.binance.com/fapi/v1/klines?symbol=${c}USDT&interval=5m&limit=49`)).map(r=>[r[0]/1e3,+r[10],r[7]-r[10]])}];
+const pushed=(R,now,h)=>{const w=R[0]?.[3]||300,n=h*3600/w,L=R.filter(r=>r[0]>=now-h*3600-w&&r[0]+w<=now+5&&r[1]>=0&&r[2]>=0).slice(-n);return L.length>=n*.74?L.reduce((a,r)=>[a[0]+r[1],a[1]+r[2]],[0,0]):null};
+
+// ---- one price scale
+const factor=(m,p)=>FAC.find(f=>Math.abs(m*f/p-1)<.05)||0;              // 1000PEPE against PEPE; no fit = another coin
+const at=(p,ref)=>Math.log(p/ref)/STEP+HALF,price=(i,ref)=>ref*Math.exp((i-HALF)*STEP);
+function put(k,f,ref){                                                  // -> {bins: money per step, lo, hi: how far this exchange shows}
+  const bins=new Float32Array(NB);
+  for(const g of[1,-1])for(const[p,q,w]of g>0?k.b:k.a){const i=Math.floor(at(p*f,ref));
+    if(!w||w/p<STEP){if(i>=0&&i<NB)bins[i]+=p*q;continue}
+    const x=at(p*f,ref),y=at((p+g*w)*f,ref),a=Math.min(x,y),z=Math.max(x,y);        // a coarse level is spread over its step, so that rounding does not look like a pile
+    for(let j=Math.max(0,Math.floor(a));j<Math.min(NB,z);j++)bins[j]+=p*q*(Math.min(z,j+1)-Math.max(a,j))/(z-a)}
+  return{bins,lo:k.fullB?0:k.b.at(-1)[0]*f,hi:k.fullA?1/0:k.a.at(-1)[0]*f}}
+function range(bins,a,z){if(z<a)[a,z]=[z,a];a=Math.max(0,a);z=Math.min(NB,z);if(z<=a)return 0;const i=Math.floor(a),j=Math.floor(z);if(i===j)return bins[i]*(z-a);let v=bins[i]*(i+1-a);for(let k=i+1;k<j;k++)v+=bins[k];return v+(j<NB?bins[j]*(z-j):0)}
+const add=S=>{const o=new Float32Array(NB);for(const x of S)for(let i=0;i<NB;i++)o[i]+=x.bins[i];return o};
+const sees=(x,lo,hi)=>x.lo<=lo&&x.hi>=hi;
+const median=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+
+// all bands of one side, near to far: [first step, money, share of the exchanges that see it]
+function bands(S,ref,p,buy,from=.0015,to=.12){
+  const T=add(S),c=at(p,ref),n0=from/STEP,n1=Math.min(to/STEP,buy?c-W:NB-W-c),o=[];
+  for(let d=Math.ceil(n0);d+W<=n1;d++){const i=Math.round(buy?c-d-W:c+d);let v=0;for(let k=0;k<W;k++)v+=T[i+k]||0;const lo=price(i,ref),hi=price(i+W,ref),n=S.filter(x=>sees(x,lo,hi)).length;o.push([i,v,S.length?n/S.length:0])}
+  return o}
+const round=(lo,hi)=>{const e=Math.pow(10,Math.floor(Math.log10(hi))-1);for(const m of[10,5,1]){const s=m*e,x=Math.floor(hi/s*(1+1e-9))*s;if(x>=lo*(1-1e-9))return+x.toPrecision(6)}return 0};    // 600, 650, 0.0095: two-digit prices
+// the biggest piles of one side, at least 0.45% apart
+function piles(S,ref,p,buy,n=3,to=.12){
+  const B=bands(S,ref,p,buy,.0015,to),ok=B.filter(b=>b[2]>=.34),med=median(ok.map(b=>b[1])),o=[];
+  for(const b of ok.slice().sort((x,y)=>y[1]-x[1])){if(o.length===n||b[1]<=0)break;if(o.some(x=>Math.abs(x.i-b[0])<W*1.5))continue;
+    const i=b[0],lo=price(i,ref),hi=price(i+W,ref),who=S.map(x=>({name:x.name,kind:x.kind,v:range(x.bins,i,i+W)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
+    let top=i,m=-1;const T=S.reduce((a,x)=>{for(let k=0;k<W;k++)a[k]+=x.bins[i+k]||0;return a},Array(W).fill(0));T.forEach((v,k)=>{if(v>m){m=v;top=i+k}});
+    o.push({i,lo,hi,p:price(top+.5,ref),v:b[1],times:med>0?b[1]/med:0,who,blind:S.filter(x=>!sees(x,lo,hi)).map(x=>x.name),round:round(lo,hi)})}
+  return o}
+// the longest stretch with clearly less money than usual on this side (under 40% of the middle band), at least 0.6% long, seen by half of the exchanges
+function thin(S,ref,p,buy,to=.12){
+  const B=bands(S,ref,p,buy,.0015,to).filter(b=>b[2]>=.5),med=median(B.map(b=>b[1]));let best=null,a=-1;if(!med)return null;
+  const T=add(S);
+  B.concat([[0,1/0,1]]).forEach((b,k,L)=>{if(b[1]<.4*med){if(a<0)a=k}else if(a>=0){const n=k-a+W-1,x=L[a][0],y=L[k-1][0];if(n*STEP>=.006&&(!best||n>best.n)){const i=Math.min(x,y),j=Math.max(x,y)+W;best={n,lo:price(i,ref),hi:price(j,ref),v:range(T,i,j),usual:med*(j-i)/W}}a=-1}});
+  return best}
+const within=(S,ref,lo,hi)=>({v:S.reduce((a,x)=>a+range(x.bins,at(Math.max(lo,1e-12),ref),at(hi,ref)),0),blind:S.filter(x=>!sees(x,lo,hi)).map(x=>x.name)});
+
+// ---- change since an older look. Only exchanges that showed this price BOTH times count
+function change(now,old,lo,hi,pn,po){
+  let v=0,o=0,r=0,n=0;for(const x of now.src){const y=old.src.find(y=>y.id===x.id);if(!y||!sees(x,lo,hi)||!sees(y,lo,hi))continue;n++;const a=at(lo,now.ref),z=at(hi,now.ref),s=at(po,now.ref)-at(pn,now.ref);v+=range(x.bins,a,z);o+=range(y.bins,a,z);r+=range(y.bins,a+s,z+s)}
+  return n?{v,o,r,n}:null}
+function word(c,moved){                                                  // moved = how far the price went, in logs
+  if(!c)return'';if(moved>=.004&&c.o<.5*c.v&&c.r>=.6*c.v)return'moves with the price';const q=c.o>0?c.v/c.o:9;return q>=1.25?'growing':q<=.75?'shrinking':'steady at this price'}
+// piles of the older look that are at least half gone now. low, high = what the price touched since: an order it never reached cannot have been filled
+function gone(now,old,pn,po,low,high,kind){
+  const O=old.src.filter(x=>now.src.some(y=>y.id===x.id)&&(!kind||x.kind===kind)),o=[];
+  for(const buy of[true,false])for(const k of piles(O,old.ref,po,buy)){const c=change(now,old,k.lo,k.hi,pn,po);if(!c||c.o<=0||c.v>.5*c.o)continue;
+    const far=buy?low>k.hi*1.001:high<k.lo*.999;o.push({...k,buy,c,why:far?'pulled: the price never got there':'filled or pulled, we cannot tell'})}
+  return o.filter(k=>k.times>=1.5)}
+
+return{STEP,HALF,NB,W,SRC,FLOW,pushed,make,join,reach,factor,at,price,put,range,add,sees,bands,piles,thin,within,change,word,gone,round,nice,mid,median}})();
+if(typeof module!=='undefined')module.exports=LIQ;
+
+</script>
+<script>
 {
 const $=id=>document.getElementById(id),LC=window.LightweightCharts;
 const MAP=['4H','1D'];                      // support and resistance come from these candles only: one map, the same on every timeframe
 const TF={'1m':{b:'1m',g:'1m',s:60,n:720},'15m':{b:'15m',g:'15m',s:900,n:672},'1H':{b:'1H',g:'1h',s:3600,n:720},'4H':{b:'4H',g:'4h',s:14400,n:540},'1D':{b:'1Dutc',g:'1d',s:86400,n:360}};
 const VIEW={'1m':120,'15m':140,'1H':130,'4H':110,'1D':110},DEF=['BTC','ETH'],B2='https://api.bitget.com/api/v2/mix/market/',GT='https://api.gateio.ws/api/v4/futures/usdt/';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let coins=store.get('coins',DEF),coin=0,guest='',tf=store.get('tf','4H'),tab='Chart',mine=store.get('mine',{}),chart,cs,vs,lines=[],bands=[],bkey='',run=0,lastOk=0,failed='',editing=false;
-if(!Array.isArray(coins)||!coins.length)coins=DEF.slice();if(!TF[tf])tf='4H';if(!mine||typeof mine!=='object')mine={};
+let mapV=store.get('view','L'),win=store.get('win',5),coins=store.get('coins',DEF),coin=0,guest='',tf=store.get('tf','4H'),tab='Chart',mine=store.get('mine',{}),chart,cs,vs,lines=[],bands=[],bkey='',run=0,lastOk=0,failed='',editing=false;
+if(!Array.isArray(coins)||!coins.length)coins=DEF.slice();if(!TF[tf])tf='4H';if(!mine||typeof mine!=='object')mine={};if(!['L','spot','fut','B'].includes(mapV))mapV='L';if(![1,5,15,60].includes(win))win=5;
 const sel=()=>guest||coins[coin],tick={},cache={},ex={};     // tick[s]={p,ch,v,f,oi}; cache[s+tf]={c,z,src}; ex[s]={book,oi,liq}
 const capNo={};let caps=store.get('caps',{}),ct=store.get('ct',{}),hs=store.get('hs2',{end:0,m:{}});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -183,7 +298,7 @@ const usd=x=>!fin(x)?'n/a':x>=1e12?'$'+(x/1e12).toFixed(2)+'T':x>=1e9?'$'+(x/1e9
 const day=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),hm=t=>new Date(t*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 const pal=()=>dark()?{mut:'#9aa0b4',grid:'#1b2134',up:'#4c9bf0',dn:'#8d93a8',S:'#2dd4bf',R:'#fb923c',IN:'#9aa0b4',ink:'#eef0f6'}:{mut:'#565a69',grid:'#eef0f5',up:'#1f6fd0',dn:'#747a8c',S:'#0f766e',R:'#b93a08',IN:'#747a8c',ink:'#0b0b0b'};
-async function get(u){const a=new AbortController(),t=setTimeout(()=>a.abort(),9000);try{const r=await fetch(u,{signal:a.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function get(u,body){const a=new AbortController(),t=setTimeout(()=>a.abort(),9000);try{const r=await fetch(u,{signal:a.signal,cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
 // ---- candles and zones
 const num=r=>r.every(Number.isFinite)&&r[4]>0;
@@ -266,15 +381,15 @@ function wall(){                          // waiting orders between the price an
   if(S){const ok=b.bids.at(-1)[0]<=S.hi||b.bids.length<100,q=sum(b.bids,r=>r[0]>=S.hi);A.push(['s',`Down to S1, ${pc(S.hi/p-1)}`,q,ok,'buy orders'])}
   const top=Math.max(1,...A.map(a=>a[2]));
   el.innerHTML=A.map(a=>`<div class="wl ${a[0]}"><span>${a[1]}</span><b>${a[3]?'':'over '}${usd(a[2])}</b><i><i style="width:${Math.max(2,a[2]/top*100)}%"></i></i><span class="dim">${a[4]}${long(a[2])?', '+long(a[2]):''}</span></div>`).join('')+
-    `<p class="dim" style="margin:6px 0 0">${A.length?'Bitget futures only. Orders can be pulled at any moment, and we have not tested yet whether they predict a bounce.':'No level near enough to measure.'}</p>`}
-function legend(r){const L=$('legend');if(!r){L.hidden=true;return}const d=prec(r[4]);L.innerHTML=`${tf==='1D'?day(r[0]):day(r[0])+' '+hm(r[0])} · O <b>${fmt(r[1],d)}</b> H <b>${fmt(r[2],d)}</b> L <b>${fmt(r[3],d)}</b> C <b>${fmt(r[4],d)}</b> · this candle <b>${pc(r[4]/r[1]-1)}</b> · volume <b>${usd(r[5])}</b>`;L.hidden=false}
+    `<p class="dim" style="margin:6px 0 0">${A.length?'Bitget futures only. Orders can be pulled at any moment. In our tests they did not predict a bounce. All exchanges: tap Spot, Futures or Both above the chart.':'No level near enough to measure.'}</p>`}
+function legend(r,q){const L=$('legend'),w=q>0?near8(q):'';if(!r&&!w){L.hidden=true;return}if(!r){L.innerHTML=w;L.hidden=false;return}const d=prec(r[4]);L.innerHTML=`${tf==='1D'?day(r[0]):day(r[0])+' '+hm(r[0])} · O <b>${fmt(r[1],d)}</b> H <b>${fmt(r[2],d)}</b> L <b>${fmt(r[3],d)}</b> C <b>${fmt(r[4],d)}</b> · this candle <b>${pc(r[4]/r[1]-1)}</b> · volume <b>${usd(r[5])}</b>${w?' · '+w:''}`;L.hidden=false}
 
 // ---- chart
 const bar=r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}),vbar=(r,P)=>({time:r[0],value:r[5],color:(r[4]>=r[1]?P.up:P.dn)+'88'});
 function drawZones(){
   const o=cur();if(!o)return;const P=pal(),p=o.c.at(-1)[4],L=view(sel(),p);lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];
-  bkey=key(L);for(const z of L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side]});
-    lines.push(cs.createPriceLine({price:z.side==='R'?z.lo:z.hi,color:P[z.side],lineWidth:zone?2:1,lineStyle:zone?LC.LineStyle.Solid:LC.LineStyle.Dashed,axisLabelVisible:true,title:z.name}))}
+  bkey=key(L)+mapV;for(const z of L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side]});
+    lines.push(cs.createPriceLine({price:z.side==='R'?z.lo:z.hi,color:P[z.side],lineWidth:zone?2:1,lineStyle:zone?LC.LineStyle.Solid:LC.LineStyle.Dashed,axisLabelVisible:true,title:mapV==='L'?z.name:''}))}
   const m=mine[sel()];if(m)lines.push(cs.createPriceLine({price:m,color:P.ink,lineWidth:2,lineStyle:LC.LineStyle.Dotted,axisLabelVisible:true,title:'Mine'}));
   $('bands').innerHTML=bands.map(b=>`<div style="background:${b.c}2e"></div>`).join('');
 }
@@ -285,8 +400,9 @@ function draw(){
   chart.applyOptions({layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:P.mut},grid:{vertLines:{color:P.grid},horzLines:{color:P.grid}},timeScale:{timeVisible:tf!=='1D',secondsVisible:false}});
   chart.priceScale('right').applyOptions({autoScale:true});   // a touch on the price numbers fixes the scale: free it, or BTC is empty after a cheap coin
   cs.setData(o.c.map(bar));vs.setData(o.c.map(r=>vbar(r,P)));drawZones();
-  const n=o.c.length;chart.timeScale().setVisibleLogicalRange({from:n-VIEW[tf],to:n+4});legend();mark();facts();
+  room();legend();mark();facts();
 }
+function room(){const n=cur()?.c.length;if(!n)return;const m=mapV==='L'?0:mapV==='B'?[.54,.42]:[.6,.34];chart.timeScale().setVisibleLogicalRange({from:n-VIEW[tf]*(m?m[0]:1),to:n+(m?VIEW[tf]*m[1]:4)})}   // the order map needs free space beside the newest candle
 async function show(){
   const id=++run,s=sel();store.set('tf',tf);document.querySelectorAll('#tfs [data-tf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===tf));chips();legend();
   for(const i of['price','chg','mc','vol'])$(i).textContent='';facts();extra();
@@ -294,7 +410,7 @@ async function show(){
   $('cmsg').textContent=cur()?'':'Loading '+s+'…';$('mineV').value=mine[s]||'';
   try{await load(s,tf);if(id!==run)return;failed='';$('cmsg').textContent='';draw();for(const t of MAP)if(t!==tf)load(s,t).then(()=>{if(id===run){drawZones();facts()}}).catch(()=>{})}
   catch{if(id!==run)return;failed=s+tf;cs.setData([]);vs.setData([]);lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];$('bands').innerHTML='';legend();$('cmsg').textContent='No futures data for '+s+' right now. Trying again every few seconds.'}
-  if(id===run)more(s);
+  if(id===run){more(s);if(mapV!=='L'){lqDraw();lqLoad(s)}}
 }
 async function beat(){                      // every 5 s: the newest candles of the open chart
   if(document.hidden)return;const s=sel(),t=tf,k=s+t,o=cache[k];if(!o){if(failed===k)show();return}
@@ -303,7 +419,7 @@ async function beat(){                      // every 5 s: the newest candles of 
     const last=o.c.at(-1)[0],m=new Map(o.c.map(x=>[x[0],x]));r.forEach(x=>m.set(x[0],x));o.c=[...m.values()].sort((a,b)=>a[0]-b[0]);lastOk=Date.now();o.at=Date.now();
     seen(k,t);if(s!==sel()||t!==tf)return;const P=pal();
     for(const x of r)if(x[0]>=last){cs.update(bar(x));vs.update(vbar(x,P))}   // the library refuses older candles (an error here stopped the redraw)
-    const p=o.c.at(-1)[4];if(bkey!==key(view(s,p)))drawZones();mark();facts();
+    const p=o.c.at(-1)[4];if(bkey!==key(view(s,p))+mapV)drawZones();mark();facts();
     for(const q of MAP){const e=cache[s+q];if(q!==t&&(!e||Date.now()-e.at>6e5||Date.now()/1000>=e.zl+2*TF[q].s+5))load(s,q).then(()=>{if(s===sel()&&t===tf){drawZones();facts()}}).catch(()=>{})}}   // the map never gets old: asked again when a 4H or daily candle closes
   catch(e){if(e instanceof Error&&!/HTTP|abort|fetch|load/i.test(e.name+e.message))console.error('beat',e.message)}
 }
@@ -358,6 +474,92 @@ async function market(){
   setTimeout(market,ok?6e5:6e4);
 }
 
+// ---- order map (books.js): loaded only while Spot, Futures or Both is chosen
+const LQ={},lk=()=>mapV==='B'?['spot','fut']:[mapV];let lqBusy='',lqV8=0;
+const lqOn=(st,k)=>Object.values(st?.src||{}).filter(x=>x.bins&&Date.now()-x.at<2e5&&(!k||x.kind===k));
+async function lqLoad(s){
+  if(mapV==='L'||document.hidden||lqBusy===s)return;const p=now(s);if(!p){setTimeout(()=>{if(s===sel())lqLoad(s)},1500);return}
+  lqBusy=s;let st=LQ[s];if(!st||Math.abs(Math.log(p/st.ref))>.07)st=LQ[s]={ref:p,src:{},hist:[],flow:{},vol:{},since:Date.now()};
+  const base=strip(s)[0],ks=lk(),T=Date.now();
+  const one=async x=>{const o=st.src[x.id]||{id:x.id,name:x.name,kind:x.kind,fail:0,tryAt:0,at:0};if(!ks.includes(x.kind)||(o.fail>=2&&!o.sym&&T-o.tryAt<3e5)||(x.slow&&T-o.at<115e3))return;o.tryAt=T;st.src[x.id]=o;let other=0;
+    for(const c of o.sym?[o.sym]:(x.names||(b=>[b]))(base)){try{const k=await x.load(c,get),f=LIQ.factor(LIQ.mid(k),p);if(!f){other=1;continue}Object.assign(o,LIQ.put(k,f,st.ref),{sym:c,f,at:Date.now(),fail:0,other:0});if(s===sel()){lqV8++;lqDraw()}return}catch{}}
+    o.fail++;o.other=other;if(Date.now()-o.at>2e5)o.bins=null};
+  const low=bitget(s,'1m',65).then(c=>{if(c.length)st.m1=c}).catch(()=>{});
+  await Promise.all([...LIQ.SRC.map(one),low]);
+  if(!lqOn(st).length)Object.values(st.src).forEach(o=>o.fail=Math.min(o.fail,1));      // no line at all: do not give up on anybody
+  if(lqOn(st).length)st.hist=st.hist.filter(h=>Date.now()-h.t<4.2e6).concat({t:Date.now(),p:now(s)||p,ref:st.ref,src:lqOn(st).map(({id,name,kind,bins,lo,hi})=>({id,name,kind,bins,lo,hi}))});
+  lqBusy='';if(s!==sel()){lqLoad(sel());return}lqV8++;lqDraw();
+  for(const x of LIQ.FLOW){const o=st.flow[x.id]??={at:0,tryAt:0};if(!ks.includes(x.kind)||T-o.tryAt<(x.phone&&!o.at?3e5:6e4))continue;o.tryAt=T;const c=st.src[x.id]?.sym;if(!c)continue;x.load(c,get,p/(st.src[x.id].f||1)).then(r=>{if(r.length){o.r=r;o.at=Date.now();o.name=x.name;o.kind=x.kind;if(s===sel())lqDraw()}}).catch(()=>{})}
+  for(const x of LIQ.SRC){const o=st.src[x.id];if(!x.vol||!o?.sym||T-(st.vol[x.id]?.tryAt||0)<6e5)continue;st.vol[x.id]={tryAt:T};x.vol(o.sym,get).then(v=>{if(v>0){st.vol[x.id].v=v;if(s===sel())lqDraw()}}).catch(()=>{})}
+}
+const lqOld=st=>{const t=Date.now()-win*6e4;let b=null;for(const h of st.hist)if(Math.abs(h.t-t)<=Math.max(25e3,win*9e3)&&(!b||Math.abs(h.t-t)<Math.abs(b.t-t)))b=h;return b};
+const near8=q=>{const st=LQ[sel()];if(!st)return'';const v=lk().map(k=>{const S=lqOn(st,k);return S.length?`${k==='spot'?'spot':'futures'} <b>${usd(LIQ.within(S,st.ref,q*.9985,q*1.0015).v)}</b>`:''}).filter(Boolean);return v.length?`orders near $${fmt(q,prec(q))}: ${v.join(', ')}`:''};
+function views(){document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mapV));document.querySelectorAll('#wins button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===win));$('lq').hidden=mapV==='L';$('zonesH').hidden=mapV==='L'}
+const pct0=(a,b)=>Math.round(a/b*100)+'%',who8=(k,n=3)=>{const t=k.v,L=k.who.filter(w=>w.v/t>=.05).slice(0,n);return L.map(w=>`${w.name} ${pct0(w.v,t)}`).join(', ')};
+function lqDraw(){
+  views();if(mapV==='L')return;const s=sel(),st=LQ[s],p=now(s),ks=lk(),K=ks.flatMap(k=>lqOn(st,k)),nm={spot:'Spot',fut:'Futures',B:'Spot and futures'}[mapV];$('lqK').hidden=mapV!=='B';
+  const none=()=>{for(const i of['lqL','lqC','lqT','lqF','lqFn'])$(i).innerHTML=''};
+  if(!st||!p||!K.length){const tried=st&&Object.values(st.src).filter(x=>ks.includes(x.kind)&&x.fail).length,all=LIQ.SRC.filter(x=>ks.includes(x.kind)).length;none();$('lqS').textContent=tried>=all?`No exchange shows ${mapV==='spot'?'spot':'futures'} orders for ${s} right now.`:'Asking the exchanges…';lqCover(st,ks);return}
+  const names=[...new Set(K.map(x=>x.name))],d=prec(p),t=Math.max(...K.map(x=>x.at)),L=view(s,p),old=lqOld(st),NOW={src:K,ref:st.ref},moved=old?Math.abs(Math.log(p/old.p)):0;
+  $('lqS').innerHTML=`${nm} orders on ${names.join(', ')} · ${new Date(t).toLocaleTimeString('en-GB')}${lqShare(st,ks)}`;
+  // the three biggest places on each side
+  const up=LIQ.piles(K,st.ref,p,false),dn=LIQ.piles(K,st.ref,p,true),top=Math.max(1,...up.concat(dn).map(k=>k.v));
+  const lev=k=>L.filter(z=>z.hi>=k.lo*.998&&z.lo<=k.hi*1.002).map(z=>`<span class="tag ${z.side}">at ${z.name==='In'?'the zone':z.name}</span>`).join(' ');
+  const row=k=>{const c=old&&LIQ.change(NOW,old,k.lo,k.hi,p,old.p),w=LIQ.word(c,moved),sp=k.who.filter(x=>x.kind==='spot').reduce((a,x)=>a+x.v,0),g=(v,f)=>v>0?`<i class="${f}" style="width:${Math.max(1,v/top*100)}%"></i>`:'';
+    const by=[...k.who.reduce((m,x)=>m.set(x.name,(m.get(x.name)||0)+x.v),new Map())].map(([name,v])=>({name,v})).sort((a,b)=>b.v-a.v);
+    return`<div class="pl"><b>$${fmt(k.p,d)} <span class="dim">${pc(k.p/p-1)}</span> ${lev(k)}</b><b class="n">${usd(k.v)}</b><i>${mapV==='B'?g(sp,'')+g(k.v-sp,'f'):g(k.v,'')}</i><span class="dim">${who8({v:k.v,who:by})}${k.round?' · round price':''}${w?` · ${w}${c&&w!=='moves with the price'&&!/^steady/.test(w)&&c.o>0?' '+pc(c.v/c.o-1,0):''}`:''}${k.blind.length?` · not shown that far: ${[...new Set(k.blind)].join(', ')}`:''}</span></div>`};
+  const sum=(a,b)=>LIQ.within(K,st.ref,p*a,p*b),B2=sum(.98,1),A2=sum(1,1.02),ov=x=>(x.blind.length?'over ':'')+usd(x.v);
+  $('lqL').innerHTML=(up.length?up.slice().sort((a,b)=>b.p-a.p).map(row).join(''):'<div class="pl"><span class="dim">No sell orders seen above</span></div>')+`<div class="pl now"><b>Now $${fmt(p,d)}</b><span></span><span class="dim">Within 2%: sell ${ov(A2)} above, buy ${ov(B2)} below</span></div>`+(dn.length?dn.slice().sort((a,b)=>b.p-a.p).map(row).join(''):'<div class="pl"><span class="dim">No buy orders seen below</span></div>');
+  // change since an older look of this page
+  if(!old){const m=Math.max(0,win*60-(Date.now()-(st.hist[0]?.t||Date.now()))/1e3);$('lqC').innerHTML=`<p class="dim" style="margin:0">Watching since ${hm((st.hist[0]?.t||Date.now())/1e3)}. ${m>20?`About ${m<90?Math.round(m)+' seconds':Math.round(m/60)+' minutes'} more until there is a look from ${win===60?'1 hour':win+' min'} ago.`:'There is no look from that moment.'} Keep this page open.</p>`}
+  else{const q=(a,b)=>{const c=LIQ.change(NOW,old,p*a,p*b,p,p);return c&&c.o>0?`${usd(c.o)} → ${usd(c.v)} <b>${pc(c.v/c.o-1,0)}</b>`:'n/a'},M=(st.m1||[]).filter(r=>r[0]>=old.t/1e3-60),lo=Math.min(p,old.p,...M.map(r=>r[3])),hi=Math.max(p,old.p,...M.map(r=>r[2])),known=M.length>=win*.7;
+    const G=LIQ.gone(NOW,{...old,src:old.src.filter(x=>ks.includes(x.kind))},p,old.p,known?lo:0,known?hi:1/0).sort((a,b)=>b.c.o-a.c.o).slice(0,4);
+    $('lqC').innerHTML=`<dl><div><dt>Price</dt><dd>${pc(p/old.p-1,2)}</dd></div><div><dt>Sell orders, 0–2% above</dt><dd>${q(1,1.02)}</dd></div><div><dt>Buy orders, 0–2% below</dt><dd>${q(.98,1)}</dd></div>${G.map(k=>`<div><dt>${k.buy?'Buy':'Sell'} orders at $${fmt(k.p,d)}, ${usd(k.c.o)} → ${usd(k.c.v)}</dt><dd>${k.why}</dd></div>`).join('')}</dl><p class="dim" style="margin:6px 0 0">Compared with ${new Date(old.t).toLocaleTimeString('en-GB')}, the same prices and the same exchanges. ${G.length?'':'No big place has lost half of its orders. '}Seen from outside: filled and pulled orders look the same, unless the price was never there.</p>`}
+  // thin places
+  const S1=L.find(z=>z.name==='S1'),R1=L.find(z=>z.name==='R1'),th=b=>{const x=LIQ.thin(K,st.ref,p,b);return x?`<div><dt>${b?'Below':'Above'}: $${fmt(x.lo,d)}–${fmt(x.hi,d)}, from ${pc((b?x.hi:x.lo)/p-1)}</dt><dd>${usd(x.v)}, usual there ${usd(x.usual)}</dd></div>`:`<div><dt>${b?'Below':'Above'} the price</dt><dd>no clear gap within 12%</dd></div>`};
+  const beh=(z,b)=>{if(!z)return'';const e=b?z.lo:z.hi,x=b?LIQ.within(K,st.ref,e*.98,e):LIQ.within(K,st.ref,e,e*1.02);return`<div><dt>Right behind ${z.name}, the next 2%</dt><dd>${ov(x)}</dd></div>`};
+  $('lqT').innerHTML=`<dl>${th(false)}${beh(R1,false)}${beh(S1,true)}${th(true)}</dl><p class="dim" style="margin:6px 0 0">In our test of 6,216 touches, breaks did not run further where few orders waited.</p>`;
+  // filled orders
+  const fl=k=>{const X=Object.values(st.flow).filter(o=>o.r&&o.kind===k&&Date.now()-o.at<6e5);return{n:X.map(o=>o.name),v:[1,4].map(h=>{const V=X.map(o=>LIQ.pushed(o.r,Date.now()/1e3,h)).filter(Boolean);return V.length===X.length&&V.length?V.reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]):null})}},F=ks.map(k=>[k,fl(k)]);
+  $('lqF').innerHTML=F.map(([k,f])=>`<tr><td>${k==='spot'?'Spot':'Futures'}, bought at once</td>${f.v.map(v=>v&&v[0]+v[1]>0?`<td><b>${pct0(v[0],v[0]+v[1])}</b><br><span class="dim">${v[0]>=v[1]?'+':'−'}${usd(Math.abs(v[0]-v[1]))}</span></td>`:'<td>n/a</td>').join('')}</tr>`).join('');
+  $('lqFn').textContent=`Share of the trades in which the buyer paid the price at once; below: bought minus sold. ${F.map(([k,f])=>`${k==='spot'?'Spot':'Futures'}: ${f.n.length?f.n.join(' and ')+' only':'no exchange tells us'}`).join('. ')}. Every trade has a buyer and a seller; a futures purchase can also close a short.`;
+  lqCover(st,ks)}
+function shares(st){                        // how much of this coin's trading the answering exchanges hold: null = not known (never a guess)
+  const s=sel(),w=world(s),c=caps[s],N=new Set(lqOn(st,'fut').map(x=>x.name)),part=i=>w&&w.n===EX.length&&(i===1?w.v:w.o)>0?w.L.filter(r=>N.has(r[0])).reduce((a,r)=>a+r[i],0)/(i===1?w.v:w.o):null,v=lqOn(st,'spot').reduce((a,x)=>a+(st.vol[x.id]?.v||0),0);
+  return{oi:part(2),vol:part(1),spot:v&&c?.vol>0?Math.min(1,v/c.vol):null,lists:w?.n||0}}
+function lqShare(st,ks){const x=shares(st),o=[];if(ks.includes('spot')&&x.spot!==null)o.push(`<b>${pct0(x.spot,1)}</b> of all reported spot volume`);if(ks.includes('fut')&&x.oi!==null)o.push(`<b>${pct0(x.oi,1)}</b> of the futures open interest`);return o.length?`<br>These exchanges hold ${o.join(' and ')}`:''}
+function lqCover(st,ks){
+  const s=sel(),w=world(s),o=[],c=caps[s],p=now(s);if(!st){$('lqV').innerHTML='';return}
+  const line=(a,v)=>`<div><dt>${a}</dt><dd>${v}</dd></div>`;
+  const q=shares(st),y=v=>v===null?`n/a, ${q.lists} of ${EX.length} lists loaded`:`<b>${pct0(v,1)}</b>`;
+  if(ks.includes('fut'))o.push(line('Share of the futures open interest',y(q.oi)),line('Share of the futures volume',y(q.vol)));
+  if(ks.includes('spot'))o.push(line('Share of all reported spot volume',q.spot===null?'n/a':`<b>${pct0(q.spot,1)}</b>`));
+  for(const x of LIQ.SRC){if(!ks.includes(x.kind))continue;const k=st.src[x.id],n=`${x.name} ${x.kind==='spot'?'spot':'futures'}`;
+    if(k?.bins&&p){const r=Math.min(1-k.lo/p,k.hi/p-1);o.push(line(`${n}, shows ${r>=.18?'20% or more':(r*100).toFixed(1)+'%'} each way`,usd(LIQ.within([k],st.ref,p*.98,p*1.02).v)+' within 2%'))}
+    else o.push(line(n,k?.other?'another coin with this name':k?.fail?(x.phone?'does not answer this phone':'no market or no answer'):'asking…'))}
+  const m=w?.L.find(r=>r[0]==='MEXC');if(ks.includes('fut'))o.push(line('MEXC futures, <b>not counted</b>',m?`volume ${usd(m[1])}, ${pct0(m[1],Math.max(1,w.v))}`:'n/a'));
+  $('lqV').innerHTML=`<dl>${o.join('')}</dl><p class="dim" style="margin:8px 0">MEXC lets no web page read its orders. When we checked them on 25 December, it showed 2.4 times a whole day of its own trading, and most big orders moved within minutes. Not in the map: BingX, KuCoin, Upbit, Bithumb, decentralised exchanges and hidden orders.</p>`}
+// the bars beside the candles
+const EXT={'1m':.006,'15m':.02,'1H':.035,'4H':.06,'1D':.12};      // the map looks closer: about three normal candles above and below the price, within limits
+function wide(o){const r=o();if(mapV==='L'||!r?.priceRange)return r;const p=cur()?.c.at(-1)[4];if(!p)return r;const l=cur().c.slice(-50),e=Math.min(EXT[tf]*1.6,Math.max(EXT[tf]*.4,2.7*l.reduce((a,r)=>a+(r[2]-r[3])/r[4],0)/l.length));return{...r,priceRange:{minValue:p*(1-e),maxValue:p*(1+e)}}}
+let sig='',sums={};
+function paint(){
+  const C=$('map'),s=sel(),st=LQ[s],o=cur();if(mapV==='L'||!st||!o||!lqOn(st).length){if(sig){sig='';C.getContext('2d').clearRect(0,0,C.width,C.height)}return}
+  const ts=chart.timeScale(),w=ts.width(),h=C.parentElement.clientHeight-(document.body.classList.contains('full')?56:0)-ts.height(),r=devicePixelRatio||1,y0=cs.coordinateToPrice(0),y1=cs.coordinateToPrice(h),lx=ts.timeToCoordinate(o.c.at(-1)[0]);if(!w||h<50||y0===null||y1===null)return;
+  const g=[mapV,s,tf,lqV8,w,h,r,y0,y1,lx,dark()].join();if(g===sig)return;sig=g;
+  if(C.width!==Math.round(w*r)||C.height!==Math.round(h*r)){C.width=Math.round(w*r);C.height=Math.round(h*r);C.style.width=w+'px';C.style.height=h+'px'}
+  const c=C.getContext('2d'),col=dark()?'#9b7bf7':'#7a3ff2',ink=dark()?'#eef0f6':'#0b0b0b',bg=dark()?'#0a0d18':'#ffffff',ks=lk(),p=o.c.at(-1)[4],free=lx!==null&&lx<w*.8,x0=free?Math.max(lx+10,w*.6):w*.66,gap=8,lw=(w-x0-4-gap*(ks.length-1))/ks.length,rh=6;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
+  if(!free){c.globalAlpha=.86;c.fillStyle=bg;c.fillRect(x0-6,0,w-x0+6,h);c.globalAlpha=1}
+  const D=ks.map(k=>{const S=lqOn(st,k),T=LIQ.add(S),R=[];for(let y=0;y<h;y+=rh){const a=cs.coordinateToPrice(y+rh),b=cs.coordinateToPrice(y);if(!(a>0)||!(b>0))continue;R.push({y,m:(a+b)/2,v:LIQ.range(T,LIQ.at(a,st.ref),LIQ.at(b,st.ref)),seen:S.some(x=>LIQ.sees(x,a,b))&&Math.abs(Math.log((a+b)/2/st.ref))<.19})}return{k,S,R}});
+  const max=Math.max(1,...D.flatMap(q=>q.R.filter(x=>Math.abs(x.m/p-1)>.0012).map(x=>x.v)));
+  D.forEach((q,i)=>{const x=x0+i*(lw+gap);c.fillStyle=col;
+    for(const e of q.R){if(!e.seen){c.globalAlpha=.09;c.fillStyle=ink;c.fillRect(x,e.y,lw,rh);c.fillStyle=col;continue}const f=Math.min(1,e.v/max);if(e.v<=0)continue;c.globalAlpha=.22+.78*f;const b=Math.max(1,f*lw);c.beginPath();c.roundRect?c.roundRect(x,e.y,b,rh-1,[0,2,2,0]):c.rect(x,e.y,b,rh-1);c.fill()}
+    c.globalAlpha=1;c.fillStyle=ink;c.font='600 12px Inter,system-ui,sans-serif';c.textBaseline='top';c.fillText(q.S.length?(q.k==='spot'?'Spot':'Futures'):(q.k==='spot'?'No spot':'No futures'),x,4)});
+  // the biggest places: a pale band through the candles and the amount
+  c.textBaseline='middle';const put=[];for(const b of[false,true])for(const k of LIQ.piles(ks.flatMap(q=>lqOn(st,q)),st.ref,p,b)){const a=cs.priceToCoordinate(k.hi),z=cs.priceToCoordinate(k.lo);if(a===null||z===null||a<0||z>h)continue;c.globalAlpha=.13;c.fillStyle=col;c.fillRect(0,a,x0-4,Math.max(3,z-a));put.push([(a+z)/2,usd(k.v)])}
+  c.globalAlpha=1;for(const z of view(s,p)){const y=cs.priceToCoordinate(z.side==='R'?z.lo:z.hi);if(y===null||y<8||y>h-4)continue;const n=z.name==='In'?'zone':z.name,m=c.measureText(n).width;c.globalAlpha=.85;c.fillStyle=bg;c.fillRect(2,y-17,m+8,15);c.globalAlpha=1;c.fillStyle=pal()[z.side];c.fillText(n,6,y-9)}
+  let last=-99;c.textAlign='right';for(const[y,t]of put.sort((a,b)=>a[0]-b[0])){if(y-last<15||y<26)continue;last=y;const m=c.measureText(t).width;c.globalAlpha=.82;c.fillStyle=bg;c.fillRect(w-m-8,y-8,m+6,16);c.globalAlpha=1;c.fillStyle=ink;c.fillText(t,w-5,y)}c.textAlign='left'}
+
 // ---- My coins and Interesting now (worked out on the phone from public prices only)
 let hotL=[],hotBusy=false,hotAt=0;const hotP={};
 const near=(s,p)=>{const m=hs.m[s],L=mapOf(s)?view(s,p):m?chooseLevels(Object.assign(m.z.slice(),{gap:m.g}),p):[];return['S1','R1','In'].map(n=>L.find(z=>z.name===n))};
@@ -401,13 +603,14 @@ function go(t){tab=t;for(const n of['Chart','Coins','Market'])$('t'+n).hidden=n!
 const full=on=>document.body.classList.toggle('full',on);
 const flat=matchMedia('(orientation:landscape) and (max-height:520px)'),turn=()=>full(tab==='Chart'&&flat.matches);
 function clock(){const ok=Date.now()-lastOk<3e4;$('live').className=ok?'':'off';$('liveT').textContent=lastOk?(ok?'Live ':'Not updating since ')+new Date(lastOk).toLocaleTimeString('en-GB'):'connecting…'}
-function loop(){if(bands.length&&tab==='Chart'){const w=chart.timeScale().width(),e=$('bands').children;bands.forEach((b,i)=>{const a=cs.priceToCoordinate(b.hi),z=cs.priceToCoordinate(b.lo),x=e[i];if(!x)return;if(a===null||z===null){x.style.display='none';return}x.style.display='block';x.style.top=Math.min(a,z)+'px';x.style.height=Math.max(3,Math.abs(z-a))+'px';x.style.width=w+'px'})}requestAnimationFrame(loop)}
+function loop(){if(bands.length&&tab==='Chart'){const w=chart.timeScale().width(),e=$('bands').children;bands.forEach((b,i)=>{const a=cs.priceToCoordinate(b.hi),z=cs.priceToCoordinate(b.lo),x=e[i];if(!x)return;if(a===null||z===null){x.style.display='none';return}x.style.display='block';x.style.top=Math.min(a,z)+'px';x.style.height=Math.max(3,Math.abs(z-a))+'px';x.style.width=w+'px'})}if(tab==='Chart')paint();requestAnimationFrame(loop)}
 function keep(s){if(coins.length>=20)return false;coins.push(s);store.set('coins',coins);guest='';coin=coins.length-1;return true}
 function start(){
   if(!LC){$('cmsg').textContent='The chart library did not load. Please reload the page.';return}
   chart=LC.createChart($('chart'),{autoSize:true,handleScroll:{vertTouchDrag:false},handleScale:{axisPressedMouseMove:{price:false,time:true}},crosshair:{mode:LC.CrosshairMode.Normal},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.22}},timeScale:{borderVisible:false,rightOffset:4},layout:{fontFamily:'Inter, system-ui, sans-serif'}});
-  cs=chart.addCandlestickSeries({priceLineVisible:true,lastValueVisible:true});vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});chart.priceScale('').applyOptions({scaleMargins:{top:.82,bottom:0}});
-  chart.subscribeCrosshairMove(e=>legend(e.time?cur()?.c.find(x=>x[0]===e.time):null));
+  cs=chart.addCandlestickSeries({priceLineVisible:true,lastValueVisible:true,autoscaleInfoProvider:wide});vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});chart.priceScale('').applyOptions({scaleMargins:{top:.82,bottom:0}});
+  chart.subscribeCrosshairMove(e=>legend(e.time?cur()?.c.find(x=>x[0]===e.time):null,mapV!=='L'&&e.point?cs.coordinateToPrice(e.point.y):0));
+  let rz=0;chart.timeScale().subscribeSizeChange(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(mapV!=='L')room()},150)});      // phone turned: make room again
   $('coins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const g=guest;$('cmsg').textContent=keep(g)?'':'The list is full (20 coins).';if(!guest){show();ticks();hot()}return}guest='';coin=+b.dataset.k;show()});
   $('tfs').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(b){tf=b.dataset.tf;show()}});
   document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
@@ -423,7 +626,9 @@ function start(){
   $('mineX').addEventListener('click',()=>{delete mine[sel()];store.set('mine',mine);$('mineV').value='';drawZones();facts()});
   $('full').addEventListener('click',()=>full(!document.body.classList.contains('full')));flat.addEventListener('change',turn);turn();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>cur()&&draw());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock();beat();ticks();more(sel())}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock();beat();ticks();more(sel());lqLoad(sel())}});
+  $('views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;mapV=b.dataset.v;store.set('view',mapV);views();if(cur())draw();lqDraw();lqLoad(sel())});
+  $('wins').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;win=+b.dataset.w;store.set('win',win);lqDraw()});views();setInterval(()=>{if(tab==='Chart')lqLoad(sel())},3e4);
   show();ticks();market();loop();setTimeout(hot,1200);setInterval(()=>{if(!document.hidden)hot()},12e4);setInterval(beat,5000);setInterval(ticks,15000);setInterval(()=>{if(!document.hidden&&tab==='Chart')book(sel())},15000);setInterval(()=>{if(!document.hidden)more(sel())},3e5);setTimeout(futures,4000);setInterval(futures,6e4);setInterval(clock,1000);
 }
 start();
