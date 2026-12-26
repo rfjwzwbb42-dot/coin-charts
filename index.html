@@ -99,8 +99,10 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 <div class="seg" id="puW" role="group" aria-label="Time" style="margin-top:8px"><button data-w="1">1 min</button><button data-w="5">5 min</button><button data-w="15">15 min</button><button data-w="60">1 hour</button></div>
 <div class="pulse" id="puB" aria-hidden="true"></div><div class="ax"><span id="puL"></span><span>0</span><span id="puR"></span></div>
 <h2>Fastest coins</h2><div class="fast"><div><h3>Up</h3><ul class="list" id="fUp"></ul></div><div><h3>Down</h3><ul class="list" id="fDn"></ul></div></div>
-<h2>Alert inbox</h2><p class="dim" id="inN" style="margin:0"></p><ul class="list" id="inbox"></ul><p class="foot" id="scS"></p>
-<div class="seg" style="margin-top:12px"><button id="scOn" type="button"></button><button id="scX" type="button">Clear the inbox</button></div>
+<h2>Alert inbox</h2><p class="dim" id="inN" style="margin:0"></p><ul class="list" id="inbox"></ul><div class="seg" style="margin-top:12px"><button id="scOn" type="button"></button><button id="scX" type="button">Clear the inbox</button></div>
+<h2>Did the alerts work?</h2><p class="dim" id="rcN" style="margin:0 0 6px"></p>
+<table><thead><tr><th>After</th><th>Fast move went on</th><th>Average</th><th>Quiet price moved 2%</th></tr></thead><tbody id="rcT"></tbody></table><p class="dim" id="rcS" style="margin:6px 0 0"></p>
+<div class="seg" style="margin-top:10px"><button id="rcC" type="button">Copy the whole record</button></div>
 <p class="foot">Facts, not buy/sell advice. In our test on two years of data, alerts like these were a coin toss at every speed: the price went on as often as it came back.</p></main></section>
 <section id="tCoins" hidden><header class="band"><div class="wrap"><h1>My coins</h1><small>Saved on this phone only, up to 20</small></div></header><main class="wrap">
 <form id="add"><input id="sym" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coin, e.g. SOL" aria-label="Coin to add"><button class="btn">Add</button><button class="btn" type="button" id="edit">Edit</button></form><div id="msg" role="status"></div>
@@ -108,11 +110,12 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 <section id="tMarket" hidden><header class="band"><div class="wrap"><h1>Market</h1><small id="hotT">loading…</small></div></header><main class="wrap">
 <dl id="mkt" style="padding-top:8px"><div><dt>Bitcoin Fear &amp; Greed</dt><dd id="mFg">–</dd></div><div><dt>BTC dominance</dt><dd id="mDom">–</dd></div><div><dt>Total market, 24h</dt><dd id="mTot">–</dd></div></dl>
 <h2>Interesting now</h2><p class="dim" style="margin:0">Places to look, not signals. From the 50 most traded coins on Bitget futures.</p><ul class="list" id="hot"></ul>
-<details id="how"><summary>How to read this page</summary><p class="dim">Version 9, 26 December 2026</p>
+<details id="how"><summary>How to read this page</summary><p class="dim">Version 9.1, 26 December 2026</p>
 <p><b>Live scan.</b> While this page is open, it looks at every coin on Bitget futures once a minute (about 460 coins, tokenized stocks left out). A coin that stands out is checked with its own 1-minute candles: is this unusual for <i>this</i> coin? Then the page asks Gate whether the same move happened there.</p>
 <p><b>Three kinds of alerts.</b> Only coins that trade $500K or more a day on Bitget futures. A fast move: 2.5% in 5 minutes or 4% in 15 minutes, and at least 5 times what the coin usually does. Volume: 5 times the usual while the price is quiet. Open interest: 4% more or less in 15 minutes while the price is flat.</p>
-<p><b>Alert inbox.</b> Every alert stays for 24 hours with its time and price, so you see what happened since. "Went on" = another half of the first move, at least 1%. "Turned back" = half of the first move is gone. When you open the page, it also looks at the last hour of the 160 most traded coins. It cannot see anything else that happened while it was closed.</p>
-<p><b>Support and resistance.</b> One map per coin, the same on every timeframe. S1 is the nearest support, R1 the nearest resistance. A solid line with a band means the price turned there two or more times. A dashed line is a single high or low that no 4-hour candle has closed beyond since. More turns do not make a level stronger.</p>
+<p><b>Alert inbox.</b> Every alert stays there for 24 hours with its time and price, so you see what happened since. "Went on" = another half of the first move, at least 1%. "Turned back" = half of the first move is gone. When you open the page, it also looks at the last hour of the 160 most traded coins. It cannot see anything else that happened while it was closed.</p>
+<p><b>Did the alerts work?</b> Every alert is kept on this phone for 90 days, also when you clear the inbox. The page looks up the price 1, 4 and 24 hours later, even if it was closed at that time. "Went on" means the price was further in the direction of the first move. Deleting the website data in Safari deletes the record, so copy it now and then.</p>
+<p><b>Support and resistance.</b> One map per coin, the same on every timeframe. S1 is the nearest support, R1 the nearest resistance. A solid line with a band means the price turned there two or more times. On a close view (1m, 15m) a wide zone would colour the whole chart, so only its edge is coloured and a word says where it ends. A dashed line is a single high or low that no 4-hour candle has closed beyond since. More turns do not make a level stronger.</p>
 <p><b>Freshness.</b> The map is worked out again each time a 4-hour candle closes. When the price goes through a support, the line becomes resistance; levels the price keeps crossing disappear.</p>
 <p><b>All exchanges together.</b> Futures volume and open interest of nine big exchanges: Binance, Bybit, OKX, Bitget, Gate, MEXC, Hyperliquid, BingX and KuCoin. From CoinGecko, refreshed every 10 minutes. Smaller exchanges are left out on purpose: some report volumes that are hard to believe. Exchanges report their own numbers.</p>
 <p><b>Open interest against market cap.</b> How big the open futures positions are compared with the value of the coin. A high number means a lot of borrowed money on a small coin: moves can be violent, up or down.</p>
@@ -304,7 +307,7 @@ if(typeof module!=='undefined')module.exports=LIQ;
 // Facts, not signals: in our test on two years of data no speed of looking earned anything (the next 5% was a coin toss).
 // look = {t: seconds, m: Map(coin -> [price, open interest, volume of 24 h, change of 24 h])}
 const SCAN={
-  KEEP:66,MIN:5e5,SMALL:2e5,JUMP5:.025,JUMP15:.04,BURST:5,OI:.04,REST:3600,OLD:86400,
+  KEEP:66,MIN:5e5,SMALL:2e5,JUMP5:.025,JUMP15:.04,BURST:5,OI:.04,REST:3600,OLD:86400,RECORD:90*86400,
   ago(H,min){                                    // the look from `min` minutes before the newest one; null if there is none close enough
     const t=H.at(-1).t-min*60;let b=null;for(const h of H)if(Math.abs(h.t-t)<=Math.max(25,min*6)&&(!b||Math.abs(h.t-t)<Math.abs(b.t-t)))b=h;return b===H.at(-1)?null:b},
   rows(H){                                       // every coin of the newest look with its changes over 1, 5, 15 and 60 minutes
@@ -337,9 +340,9 @@ const SCAN={
     if(e.k==='jump'){const q=e.side*g;if(q>=Math.max(.01,Math.abs(e.d)*.5))return['Went on',e.side>0?'up':'dn'];if(q<=-Math.abs(e.d)*.5)return['Turned back',e.side>0?'dn':'up']}
     else if(Math.abs(g)>=.02)return[g>0?'Moved up':'Moved down',g>0?'up':'dn'];
     return min<=10?['New','new']:['No clear move yet','']},
-  score(E){                                      // how the alerts of this phone did, 1 hour later
-    const j=E.filter(e=>e.k==='jump'&&Number.isFinite(e.h1)),o=E.filter(e=>e.k!=='jump'&&Number.isFinite(e.h1));
-    return{n:j.length,on:j.filter(e=>e.side*e.h1>0).length,avg:j.length?j.reduce((a,e)=>a+e.side*e.h1,0)/j.length:NaN,qn:o.length,q2:o.filter(e=>Math.abs(e.h1)>=.02).length}},
+  score(E,k='h1'){                               // how the alerts did 1, 4 or 24 hours later (k = h1, h4, h24)
+    const j=E.filter(e=>e.k==='jump'&&Number.isFinite(e[k])),o=E.filter(e=>e.k!=='jump'&&Number.isFinite(e[k]));
+    return{n:j.length,on:j.filter(e=>e.side*e[k]>0).length,avg:j.length?j.reduce((a,e)=>a+e.side*e[k],0)/j.length:NaN,qn:o.length,q2:o.filter(e=>Math.abs(e[k])>=.02).length}},
   pulse(R,m){                                    // the whole market in one picture: 13 columns from -3% to +3%
     const x=R.filter(r=>r.v>=SCAN.SMALL).map(r=>r.d[m]).filter(Number.isFinite),B=Array(13).fill(0),w={1:.001,5:.002,15:.003,60:.005}[m];
     for(const v of x)B[Math.max(0,Math.min(12,Math.round(v/w)+6))]++;return{n:x.length,up:x.filter(v=>v>0).length,med:SCAN.med(x),B,w}}
@@ -456,10 +459,10 @@ function legend(r,q){const L=$('legend'),w=q>0?near8(q):'';if(!r&&!w){L.hidden=t
 const bar=r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}),vbar=(r,P)=>({time:r[0],value:r[5],color:(r[4]>=r[1]?P.up:P.dn)+'88'});
 function drawZones(){
   const o=cur();if(!o)return;const P=pal(),p=o.c.at(-1)[4],L=view(sel(),p);lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];
-  bkey=key(L)+mapV;for(const z of L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side]});
+  bkey=key(L)+mapV;for(const z of L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side],k:z.side,d:prec(p)});
     lines.push(cs.createPriceLine({price:z.side==='R'?z.lo:z.hi,color:P[z.side],lineWidth:zone?2:1,lineStyle:zone?LC.LineStyle.Solid:LC.LineStyle.Dashed,axisLabelVisible:true,title:mapV==='L'?z.name:''}))}
   const m=mine[sel()];if(m)lines.push(cs.createPriceLine({price:m,color:P.ink,lineWidth:2,lineStyle:LC.LineStyle.Dotted,axisLabelVisible:true,title:'Mine'}));
-  $('bands').innerHTML=bands.map(b=>`<div style="background:${b.c}2e"></div>`).join('');
+  $('bands').innerHTML=bands.map(()=>'<div><span></span></div>').join('');
 }
 function mark(){const r=cur()?.c.at(-1);if(r){$('chart').dataset.last=r[4];$('chart').dataset.t=r[0]}}
 function draw(){
@@ -663,10 +666,10 @@ async function hot(){
 
 // ---- live scan (scan.js): the whole market once a minute, only while the page is open
 let looks=[],evs=store.get('evs',[]),pw=store.get('pw',15),scBusy=false,scOn=store.get('scOn',true);
-if(!Array.isArray(evs))evs=[];evs=evs.filter(e=>e&&e.p>0&&Date.now()/1000-e.t<SCAN.OLD);if(![1,5,15,60].includes(pw))pw=15;
+if(!Array.isArray(evs))evs=[];evs=evs.filter(e=>e&&e.p>0&&Date.now()/1000-e.t<SCAN.RECORD);let clearT=store.get('clearT',0);const today=()=>evs.filter(e=>e.t>clearT&&Date.now()/1000-e.t<SCAN.OLD);if(![1,5,15,60].includes(pw))pw=15;
 const last=s=>looks.at(-1)?.m.get(s),pNow=s=>now(s)||last(s)?.[0]||hotP[s],ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'},tms=x=>x>=9.5?Math.round(x)+'x':x.toFixed(1)+'x';
 const said=e=>e.k==='jump'?`${pc(e.d)} in ${e.m} min${e.x>=2?`, ${tms(e.x)} the usual volume`:''}`:e.k==='vol'?`${tms(e.x)} the usual volume, price quiet`:`open interest ${pc(e.oi)} in 15 min, price flat`;
-function add(e){const L=evs.find(q=>q.s===e.s&&q.k===e.k&&e.t-q.t<SCAN.REST&&q.t-e.t<SCAN.REST);if(L)return false;evs.push(e);evs.sort((a,b)=>b.t-a.t);evs=evs.slice(0,120);return true}
+function add(e){const L=evs.find(q=>q.s===e.s&&q.k===e.k&&e.t-q.t<SCAN.REST&&q.t-e.t<SCAN.REST);if(L)return false;evs.push(e);evs.sort((a,b)=>b.t-a.t);evs=evs.slice(0,4000);return true}
 async function boot(Q){                     // opened, or back after a pause: the last hour of the 160 most traded coins, so the scan is useful at once
   while(!hotD)await wait(300);const L=[...looks.at(-1).m].filter(([,x])=>x[2]>=SCAN.SMALL).sort((a,b)=>b[1][2]-a[1][2]).slice(0,160).map(x=>x[0]),T=looks.at(-1).t,H=Array.from({length:60},(_,k)=>({t:T-(60-k)*60,m:new Map()}));
   for(let i=0;i<L.length;i+=8){$('scT').textContent=`reading the last hour, ${Math.min(i+8,L.length)} of ${L.length} coins`;
@@ -677,8 +680,10 @@ async function closer(h,T){                 // a coin stands out: its own candle
   const c=closed((await bitget(h.s,'1m',300)).sort((a,b)=>a[0]-b[0]),'1m'),f=SCAN.check(c,h);if(!f)return;const p=last(h.s)?.[0];if(!p)return;
   let g=null;try{const q=(await gate(h.s,'1m',25)).sort((a,b)=>a[0]-b[0]);if(q.length>f.m+1){const d=q.at(-1)[4]/q.at(-1-f.m)[4]-1;g=f.side?f.side*d>=Math.abs(f.d)/2:Math.abs(q.at(-1)[4]/p-1)<.02}}catch{}
   add({s:h.s,k:h.k,...f,t:T,p,v:last(h.s)[2],g})}
-async function later(){                     // what happened one hour after an alert: at most three questions a minute
-  const T=Date.now()/1000;for(const e of evs.filter(e=>!Number.isFinite(e.h1)&&!e.hx&&T-e.t>3720).slice(0,3))try{const d=await get(`${B2}candles?symbol=${e.s}USDT&granularity=1m&limit=2&productType=usdt-futures&endTime=${Math.floor((e.t+3660)*1000)}`),r=(d.data||[]).map(x=>[x[0]/1000,+x[4]]).filter(x=>Math.abs(x[0]+60-e.t-3600)<=180).pop();if(r)e.h1=r[1]/e.p-1;else e.hx=1}catch{}}
+async function priceAt(s,t){                // price at the end of that minute, from the exchange's own history; NaN = it answered but has nothing for that minute
+  for(const w of['candles','history-candles']){const d=await get(`${B2}${w}?symbol=${s}USDT&granularity=1m&limit=5&productType=usdt-futures&endTime=${Math.floor((t+60)*1000)}`),r=(d.data||[]).map(x=>[x[0]/1000+60,+x[4]]).filter(x=>x[1]>0&&Math.abs(x[0]-t)<=240).sort((a,b)=>Math.abs(a[0]-t)-Math.abs(b[0]-t))[0];if(r)return r[1]}return NaN}
+async function later(){                     // what happened 1, 4 and 24 hours after every alert, also when the page was closed at that time: at most four questions a minute
+  const T=Date.now()/1000;let n=0;for(const e of evs)for(const[k,h]of[['h1',1],['h4',4],['h24',24]]){if(k in e||T-e.t<h*3600+90||n>=4)continue;n++;try{const p=await priceAt(e.s,e.t+h*3600);e[k]=p>0?+(p/e.p-1).toFixed(5):null}catch(x){if(/HTTP 40[04]/.test(x.message))e[k]=null}}}      // null = this coin is gone: never asked again
 async function scan(){
   if(!scOn||document.hidden||scBusy)return;scBusy=true;
   try{
@@ -686,19 +691,19 @@ async function scan(){
     for(const x of d){const s=x.symbol.slice(0,-4);if(x.symbol.endsWith('USDT')&&+x.lastPr>0&&!Q.has(s)&&!['USDC','FDUSD','USDE'].includes(s)){m.set(s,[+x.lastPr,+x.holdingAmount,+x.usdtVolume,+x.change24h]);hotP[s]=+x.lastPr}}
     if(looks.length&&T-looks.at(-1).t>200)looks=[];const first=!looks.length;looks.push({t:T,m});looks=looks.filter(h=>T-h.t<=SCAN.KEEP*60);if(first){liveDraw();picksDraw();await boot(Q)}
     else{const R=SCAN.rows(looks),C=SCAN.find(R).filter(h=>!evs.some(e=>e.s===h.s&&e.k===h.k&&T-e.t<SCAN.REST)).slice(0,5);for(const h of C)try{await closer(h,T)}catch{}}
-    await later();evs=evs.filter(e=>T-e.t<SCAN.OLD);store.set('evs',evs);liveDraw();picksDraw();marks();capsFor([...coins,...picks().map(x=>x.s)])
+    await later();evs=evs.filter(e=>T-e.t<SCAN.RECORD);store.set('evs',evs);liveDraw();picksDraw();marks();capsFor([...coins,...picks().map(x=>x.s)])
   }catch{$('scT').textContent=looks.length?'not updating since '+hm(looks.at(-1).t):'no data right now, trying again'}
   scBusy=false}
 function picks(){                           // the second line of the chart page: fresh alerts first, then the calmer list
   const T=Date.now()/1000,o=[],seen=new Set(),v=s=>last(s)?.[2]??tick[s]?.v;
-  for(const e of evs)if(T-e.t<5400&&!seen.has(e.s)&&o.length<6){seen.add(e.s);const p=pNow(e.s);o.push({s:e.s,w:said(e),t:ago(e.t),c:p/e.p-1,l:'since',v:v(e.s)})}
+  for(const e of today())if(T-e.t<5400&&!seen.has(e.s)&&o.length<6){seen.add(e.s);const p=pNow(e.s);o.push({s:e.s,w:said(e),t:ago(e.t),c:p/e.p-1,l:'since',v:v(e.s)})}
   for(const h of hotL)if(!seen.has(h.s)&&!coins.includes(h.s)&&o.length<12){seen.add(h.s);o.push({s:h.s,w:h.t,t:'',c:last(h.s)?.[3]??h.ch,l:'24h',v:v(h.s)??h.v})}
   return o}
 function picksDraw(){
   const L=picks(),el=$('picks'),x=el.scrollLeft;$('pickT').textContent=!scOn?'live scan paused':scBusy&&looks.length<3?'reading the last hour…':looks.length?`checked ${hm(looks.at(-1).t)}`:'';
   el.innerHTML=L.map(q=>`<button class="card" data-s="${esc(q.s)}" aria-pressed="${q.s===sel()}"><b>${esc(q.s)}</b><span class="n ${cls(q.c)}">${pc(q.c)} <small>${q.l}</small></span><span>${caps[q.s]?'cap '+usd(caps[q.s].mc)+' · ':''}Bitget vol ${usd(q.v)}</span><span class="w">${q.w}${q.t?` <i>· ${q.t}</i>`:''}</span></button>`).join('')||'<span class="dim">Looking at the market…</span>';el.scrollLeft=x;whyDraw()}
 function whyDraw(){                         // the open coin: why is it on the list, and what happened since
-  const s=sel(),e=evs.find(e=>e.s===s),h=hotL.find(h=>h.s===s),p=pNow(s);$('why').innerHTML=e&&p?`<b>${said(e)}</b>${e.g===true?', on Gate too':e.g===false?', not seen on Gate':''}. Seen at ${hm(e.t)}, ${ago(e.t)}, at $${fmt(e.p,prec(e.p))}. Since then <b class="${cls(p/e.p-1)}">${pc(p/e.p-1)}</b>.`:h?`On the list: ${h.t}.`:''}
+  const s=sel(),e=evs.find(e=>e.s===s&&Date.now()/1000-e.t<SCAN.OLD),h=hotL.find(h=>h.s===s),p=pNow(s);$('why').innerHTML=e&&p?`<b>${said(e)}</b>${e.g===true?', on Gate too':e.g===false?', not seen on Gate':''}. Seen at ${hm(e.t)}, ${ago(e.t)}, at $${fmt(e.p,prec(e.p))}. Since then <b class="${cls(p/e.p-1)}">${pc(p/e.p-1)}</b>.`:h?`On the list: ${h.t}.`:''}
 function marks(){const o=cur();if(!o||!cs)return;const t0=o.c[0][0],P=pal(),step=TF[tf].s;try{cs.setMarkers(evs.filter(e=>e.s===sel()&&e.t>=t0).map(e=>({time:o.c.filter(r=>r[0]<=e.t).at(-1)[0],position:e.side<0?'aboveBar':'belowBar',shape:'circle',color:P.ink,text:'alert'})).sort((a,b)=>a.time-b.time).filter((x,i,a)=>!i||x.time!==a[i-1].time))}catch{}}
 function liveDraw(){
   if(tab!=='Live')return;const R=SCAN.rows(looks),T=Date.now()/1000,z=looks.at(-1);document.querySelectorAll('#puW button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===pw));$('scOn').textContent=scOn?'Pause the scan':'Start the scan';
@@ -708,9 +713,12 @@ function liveDraw(){
   $('puB').innerHTML=q.B.map((v,i)=>`<i class="${i<6?'a':i>6?'c':''}" style="height:${v/top*100}%"></i>`).join('');$('puL').textContent=pc(-6*q.w)+' or worse';$('puR').textContent=pc(6*q.w)+' or better';
   const V=R.filter(r=>r.v>=SCAN.SMALL&&Number.isFinite(r.d[pw])).sort((a,b)=>b.d[pw]-a.d[pw]),li=r=>`<li><button class="row" data-s="${esc(r.s)}"><b>${esc(r.s)}</b><b class="n ${cls(r.d[pw])}">${pc(r.d[pw])}</b></button></li>`;
   $('fUp').innerHTML=V.slice(0,5).filter(r=>r.d[pw]>0).map(li).join('');$('fDn').innerHTML=V.slice(-5).reverse().filter(r=>r.d[pw]<0).map(li).join('');
-  $('inN').textContent=evs.length?`${evs.length} in the last 24 hours, kept on this phone`:'Nothing unusual yet. New alerts come here while the page is open.';
-  $('inbox').innerHTML=evs.slice(0,60).map(e=>{const p=pNow(e.s),[w,c]=SCAN.state(e,p,T),g=p/e.p-1;return`<li><button class="row" data-s="${esc(e.s)}"><b>${esc(e.s)} <span class="st ${c}">${w}</span></b><b class="n ${cls(g)}">${pc(g)}</b><span class="dim">${said(e)}${e.g===true?' · on Gate too':e.g===false?' · not on Gate':''}${caps[e.s]?' · cap '+usd(caps[e.s].mc):''}<br>${hm(e.t)}, ${ago(e.t)}${e.past?', before you opened the page':''}, at $${fmt(e.p,prec(e.p))}</span><span class="n dim">since</span></button></li>`}).join('');
-  const k=SCAN.score(evs);$('scS').textContent=k.n?`Score of this phone: ${k.n} fast moves are older than one hour. After that hour ${k.on} had gone further and ${k.n-k.on} had not, on average ${pc(k.avg,2)} in the direction of the move, before fees.`:'The score appears when the first alerts are one hour old.'}
+  const I=today();$('inN').textContent=I.length?`${I.length} in the last 24 hours`:'Nothing unusual yet. New alerts come here while the page is open.';
+  $('inbox').innerHTML=I.slice(0,60).map(e=>{const p=pNow(e.s),[w,c]=SCAN.state(e,p,T),g=p/e.p-1;return`<li><button class="row" data-s="${esc(e.s)}"><b>${esc(e.s)} <span class="st ${c}">${w}</span></b><b class="n ${cls(g)}">${pc(g)}</b><span class="dim">${said(e)}${e.g===true?' · on Gate too':e.g===false?' · not on Gate':''}${caps[e.s]?' · cap '+usd(caps[e.s].mc):''}<br>${hm(e.t)}, ${ago(e.t)}${e.past?', before you opened the page':''}, at $${fmt(e.p,prec(e.p))}</span><span class="n dim">since</span></button></li>`}).join('');
+  const J=evs.filter(e=>e.k==='jump').length,C=[['1 hour','h1'],['4 hours','h4'],['24 hours','h24']].map(([n,k])=>[n,SCAN.score(evs,k)]),day0=evs.length?day(evs.at(-1).t):'';
+  $('rcN').textContent=evs.length?`${evs.length} alerts since ${day0}: ${J} fast moves and ${evs.length-J} with a quiet price (volume or open interest)`:'Empty. Every alert is written down here with what happened later.';
+  $('rcT').innerHTML=C.map(([n,k])=>`<tr><td>${n}</td><td>${k.n?`${k.on} of ${k.n}`:'–'}</td><td class="${cls(k.avg)}">${k.n?pc(k.avg,2):'–'}</td><td>${k.qn?`${k.q2} of ${k.qn}`:'–'}</td></tr>`).join('');
+  $('rcS').textContent=C[0][1].n<100?`Too early to judge: ${C[0][1].n} fast moves have a result, and it takes about 100. Half of them going on is what a coin toss gives.`:'Half of them going on is what a coin toss gives. Fees and bad fills cost about 0.4% on top.'}
 function onMinute(){setTimeout(()=>{scan();onMinute()},60100-Date.now()%6e4+1500)}
 
 // ---- start
@@ -719,7 +727,13 @@ function go(t){tab=t;for(const n of['Chart','Live','Coins','Market'])$('t'+n).hi
 const full=on=>document.body.classList.toggle('full',on);
 const flat=matchMedia('(orientation:landscape) and (max-height:520px)'),turn=()=>full(tab==='Chart'&&flat.matches);
 function clock(){const ok=Date.now()-lastOk<3e4;$('live').className=ok?'':'off';$('liveT').textContent=lastOk?(ok?'Live ':'Not updating since ')+new Date(lastOk).toLocaleTimeString('en-GB'):'connecting…'}
-function loop(){if(bands.length&&tab==='Chart'){const w=chart.timeScale().width(),e=$('bands').children;bands.forEach((b,i)=>{const a=cs.priceToCoordinate(b.hi),z=cs.priceToCoordinate(b.lo),x=e[i];if(!x)return;if(a===null||z===null){x.style.display='none';return}x.style.display='block';x.style.top=Math.min(a,z)+'px';x.style.height=Math.max(3,Math.abs(z-a))+'px';x.style.width=w+'px'})}if(tab==='Chart')paint();requestAnimationFrame(loop)}
+function loop(){                            // the zones as bands. A close view would be one block of colour: then only the edge is coloured, and a word says where the zone ends
+  if(bands.length&&tab==='Chart'){const w=chart.timeScale().width(),e=$('bands').children,H=$('bands').clientHeight-chart.timeScale().height(),M=H*.2;bands.forEach((b,i)=>{const x=e[i];if(!x)return;let a=cs.priceToCoordinate(b.hi),z=cs.priceToCoordinate(b.lo);
+    if(a===null||z===null||z<0||a>H){x.style.display='none';return}const wide=z-a>M*1.6&&(z>H||a<0||z-a>M*2.2);
+    let bg=b.c+'2e',t='';if(wide){if(b.k==='S'){z=a+M;bg=`linear-gradient(${b.c}40,${b.c}00)`}else if(b.k==='R'){a=z-M;bg=`linear-gradient(${b.c}00,${b.c}40)`}else bg=`linear-gradient(${b.c}38,${b.c}08 22%,${b.c}08 78%,${b.c}38)`;if(b.k!=='IN')t=`zone ${b.k==='S'?'down':'up'} to ${fmt(b.k==='S'?b.lo:b.hi,b.d)}`}
+    a=Math.max(0,a);z=Math.min(H,z);if(z-a<1){x.style.display='none';return}const k=[a|0,z|0,w|0,bg,t].join();if(x.dataset.k===k)return;x.dataset.k=k;
+    x.style.cssText=`display:block;top:${a}px;height:${Math.max(3,z-a)}px;width:${w}px;background:${bg}`;const q=x.firstChild;q.textContent=t;q.style.cssText=`position:absolute;right:8px;${b.k==='S'?'bottom:2px':'top:2px'};font-size:12px;font-weight:600;color:${b.c}`})}
+  if(tab==='Chart')paint();requestAnimationFrame(loop)}
 function keep(s){if(coins.length>=20)return false;coins.push(s);store.set('coins',coins);guest='';coin=coins.length-1;return true}
 function start(){
   if(!LC){$('cmsg').textContent='The chart library did not load. Please reload the page.';return}
@@ -732,7 +746,8 @@ function start(){
   document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
   for(const i of['hot','picks','fUp','fDn','inbox'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(b.dataset.s)});
   $('puW').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){pw=+b.dataset.w;store.set('pw',pw);liveDraw()}});
-  $('scOn').addEventListener('click',()=>{scOn=!scOn;store.set('scOn',scOn);liveDraw();picksDraw();scan()});$('scX').addEventListener('click',()=>{evs=[];store.set('evs',evs);liveDraw();picksDraw();marks()});
+  $('scOn').addEventListener('click',()=>{scOn=!scOn;store.set('scOn',scOn);liveDraw();picksDraw();scan()});$('scX').addEventListener('click',()=>{clearT=Date.now()/1000;store.set('clearT',clearT);liveDraw();picksDraw()});
+  $('rcC').addEventListener('click',async()=>{const f=v=>Number.isFinite(v)?(v*100).toFixed(2):'';const t='time UTC,coin,kind,side,first move %,minutes,times volume,open interest %,price,on Gate,before opening,after 1h %,after 4h %,after 24h %\n'+evs.map(e=>[new Date(e.t*1000).toISOString().slice(0,16),e.s,e.k,e.side,f(e.d),e.m,Number.isFinite(e.x)?e.x.toFixed(1):'',f(e.oi),e.p,e.g===true?'yes':e.g===false?'no':'',e.past?'yes':'',f(e.h1),f(e.h4),f(e.h24)].join()).join('\n');let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}$('rcC').textContent=ok?`Copied ${evs.length} alerts`:'This phone did not allow copying';setTimeout(()=>$('rcC').textContent='Copy the whole record',4000)});
   $('mylist').addEventListener('click',e=>{const x=e.target.closest('.x'),b=e.target.closest('.row');
     if(x){if(coins.length<2){$('msg').textContent='Keep at least one coin.';return}const s=coins.splice(+x.dataset.x,1)[0];store.set('coins',coins);coin=0;guest='';$('msg').textContent=s+' removed.';list();show();return}if(b)pick(b.dataset.s)});
   $('edit').addEventListener('click',()=>{editing=!editing;$('edit').textContent=editing?'Done':'Edit';list()});
