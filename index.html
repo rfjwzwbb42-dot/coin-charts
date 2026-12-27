@@ -105,7 +105,7 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 <h2>Fastest coins</h2><div class="fast"><div><h3>Up</h3><ul class="list" id="fUp"></ul></div><div><h3>Down</h3><ul class="list" id="fDn"></ul></div></div>
 <h2>Alert inbox</h2><p class="dim" id="inN" style="margin:0"></p><ul class="list" id="inbox"></ul><div class="seg" style="margin-top:12px"><button id="scOn" type="button"></button><button id="scX" type="button">Clear the inbox</button></div>
 <h2>Did the alerts work?</h2><p class="dim" id="rcN" style="margin:0 0 6px"></p>
-<table><thead><tr><th>After</th><th>Fast move went on</th><th>Average</th><th>Quiet price moved 2%</th></tr></thead><tbody id="rcT"></tbody></table><p class="dim" id="rcS" style="margin:6px 0 0"></p>
+<table><thead><tr><th>After</th><th>Fast move went on</th><th>Average</th><th>Quiet price moved 2%</th></tr></thead><tbody id="rcT"></tbody></table><p class="dim" id="rcW" style="margin:6px 0 0"></p><p class="dim" id="rcS" style="margin:6px 0 0"></p><p class="dim" style="margin:6px 0 0">Alerts from the hour before you opened the page are counted apart: their rule is softer, and their time depends on when you open the page.</p>
 <div class="seg" style="margin-top:10px"><button id="rcC" type="button">Copy the whole record</button></div>
 <p class="foot">Facts, not buy/sell advice. In our test on two years of data, alerts like these were a coin toss at every speed: the price went on as often as it came back.</p></main></section>
 <section id="tCoins" hidden><header class="band"><div class="wrap"><h1>My coins</h1><small>Saved on this phone only, up to 20</small></div></header><main class="wrap">
@@ -114,7 +114,14 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 <section id="tMarket" hidden><header class="band"><div class="wrap"><h1>Market</h1><small id="hotT">loading…</small></div></header><main class="wrap">
 <dl id="mkt" style="padding-top:8px"><div><dt>Bitcoin Fear &amp; Greed</dt><dd id="mFg">–</dd></div><div><dt>BTC dominance</dt><dd id="mDom">–</dd></div><div><dt>Total market, 24h</dt><dd id="mTot">–</dd></div></dl>
 <h2>Interesting now</h2><p class="dim" style="margin:0">Places to look, not signals. From the 50 most traded coins on Bitget futures.</p><ul class="list" id="hot"></ul>
-<details id="how"><summary>How to read this page</summary><p class="dim">Version 9.3, 27 December 2026</p>
+<h2>Small coins</h2><p class="dim" style="margin:0">Every coin on Bitget futures up to a market cap, from CoinGecko. A list to look at, not a signal: small coins move a lot, and one big order can move them.</p>
+<small class="dim">Market cap up to</small><div class="seg" id="smCap" role="group" aria-label="Market cap up to"><button data-c="2000000">$2M</button><button data-c="5000000">$5M</button><button data-c="10000000">$10M</button><button data-c="25000000">$25M</button><button data-c="50000000">$50M</button></div>
+<small class="dim">Bitget volume in 24 hours at least</small><div class="seg" id="smVol" role="group" aria-label="Volume in 24 hours at least"><button data-v="0">any</button><button data-v="100000">$100K</button><button data-v="500000">$500K</button><button data-v="1000000">$1M</button><button data-v="5000000">$5M</button></div>
+<small class="dim">Order</small><div class="seg" id="smBy" role="group" aria-label="Order"><button data-b="vol">Most volume</button><button data-b="cap">Smallest cap</button><button data-b="turn">Volume ÷ cap</button></div>
+<small id="smT" class="dim">loading…</small><ul class="list" id="small"></ul>
+<details id="smU" hidden><summary id="smUs"></summary><p class="dim" id="smUl"></p></details>
+<details id="how"><summary>How to read this page</summary><p class="dim">Version 9.4, 27 December 2026</p>
+<p><b>Small coins</b> (Market page). Every coin on Bitget futures up to the market cap you choose ($2M to $50M), with at least the 24-hour Bitget volume you choose, ordered by volume, by the smallest cap, or by volume ÷ cap. Market caps come from CoinGecko (looked up only while this page is open: the first time takes 2-4 minutes, because CoinGecko answers a few calls a minute; then they are kept on this phone for 6 hours); a coin counts only if CoinGecko's price fits Bitget's. Coins without a market cap at CoinGecko are named below the list. A list to look at, not a signal.</p>
 <p><b>Live scan.</b> While this page is open, it looks at every coin on Bitget futures once a minute (about 460 coins, tokenized stocks left out). A coin that stands out is checked with its own 1-minute candles: is this unusual for <i>this</i> coin? Then the page asks Gate whether the same move happened there.</p>
 <p><b>Three kinds of alerts.</b> Only coins that trade $200K or more a day on Bitget futures. Under $500K a coin is marked "thin": one small order can move it, so more of these alerts will be false. They have their own lines in the record. A fast move: 2.5% in 5 minutes or 4% in 15 minutes, and at least 5 times what the coin usually does. Volume: 5 times the usual while the price is quiet. Open interest: 4% more or less in 15 minutes while the price is flat.</p>
 <p><b>Alert inbox.</b> Every alert stays there for 24 hours with its time and price, so you see what happened since. "Went on" = another half of the first move, at least 1%. "Turned back" = half of the first move is gone. When you open the page, it also looks at the last hour of all coins that trade $200K or more a day. It cannot see anything else that happened while it was closed.</p>
@@ -382,6 +389,15 @@ const SCAN={
     for(let k=15;k<c.length;k++){const a=c[k][4]/c[k-5][4]-1,b=c[k][4]/c[k-15][4]-1,u=mv.length>=5?SCAN.med(mv):0;mv.push(Math.abs(a));
       const f=Math.abs(a)>=SCAN.JUMP5?[5,a]:Math.abs(b)>=SCAN.JUMP15?[15,b]:null;if(f&&Math.abs(f[1])>=4*u*Math.sqrt(f[0]/5))return{k:'jump',m:f[0],d:f[1],side:Math.sign(f[1]),t:c[k][0]+60,p:c[k][4]}}
     return null},
+  late(c,h,open){                                // a jump seen just after opening: would the same rule have shown it before the page was open? Then it was not seen live
+    for(let i=0;i<15;i++)if(SCAN.check(c.filter(r=>r[0]+60<=open-i*60),h))return true;return false},
+  groups(E){                                     // seen live (normal, thin) and, apart, what came from before the page was open: that rule is softer and its time depends on when the page is opened
+    const L=E.filter(e=>!e.past);return{live:L.filter(e=>!SCAN.thin(e)),thin:L.filter(SCAN.thin),past:E.filter(e=>e.past)}},
+  days(E,k='h1'){return new Set(E.filter(e=>e.k==='jump'&&Number.isFinite(e[k])).map(e=>Math.floor(e.t/86400))).size},      // on how many different days are there results? One day is one market, not many
+  due(E,now){                                    // the results that can be read now, the oldest first, so that none waits for ever
+    const o=[];for(const e of E)for(const[k,h]of[['h1',1],['h4',4],['h24',24]])if(!(k in e)&&now-e.t>=h*3600+90)o.push([e,k,e.t+h*3600]);return o.sort((a,b)=>a[2]-b[2])},
+  LATE:1798268400,                               // version 9 (26 Dec 2026, 06:15-07:04 UTC) read the 1-hour price 2 minutes late, last at the alert of 06:34. All alerts before 07:00 are read once more
+  reread(E){let n=0;for(const e of E)if(e.t<SCAN.LATE&&'h1'in e){delete e.h1;n++}return n},
   state(e,p,now){                                // [word, colour] of an alert, from the price now
     const g=p/e.p-1,min=(now-e.t)/60;if(!(p>0))return['','']; if(min>1440)return['Old',''];
     if(e.k==='jump'){const q=e.side*g;if(q>=Math.max(.01,Math.abs(e.d)*.5))return['Went on',e.side>0?'up':'dn'];if(q<=-Math.abs(e.d)*.5)return['Turned back',e.side>0?'dn':'up']}
@@ -395,6 +411,27 @@ const SCAN={
     for(const v of x)B[Math.max(0,Math.min(12,Math.round(v/w)+6))]++;return{n:x.length,up:x.filter(v=>v>0).length,med:SCAN.med(x),B,w}}
 };
 if(typeof module!=='undefined')module.exports=SCAN;
+
+</script>
+<script>
+// Small coins (version 9.4, 27 Dec 2026): every coin on Bitget futures, filtered by market cap (CoinGecko) and volume.
+// A list to look at, not a signal: small coins move a lot, and one big order can move them.
+const SMALL={
+  CAPS:[2e6,5e6,10e6,25e6,50e6],VOLS:[0,1e5,5e5,1e6,5e6],BATCH:45,AGE:6*3600e3,
+  ask:s=>/^[A-Z0-9]+$/.test(s),                  // CoinGecko cannot be asked for a ticker in Chinese signs: such a coin goes to the coins without a market cap
+  todo(syms,caps,no,now){                        // coins that still need a market cap (none, or older than 6 hours), in calls of 45
+    const l=syms.filter(s=>SMALL.ask(s)&&!(caps[s]?.mc>0&&now-caps[s].at<SMALL.AGE)&&!(no[s]&&now-no[s]<SMALL.AGE));
+    const o=[];for(let i=0;i<l.length;i+=SMALL.BATCH)o.push(l.slice(i,i+SMALL.BATCH));return o},
+  match(d,base,price){                           // the CoinGecko coin with this ticker whose price fits within 10% (else it is another coin with the same ticker)
+    return(d||[]).filter(x=>x.symbol?.toUpperCase()===base&&x.current_price>0&&x.market_cap>0&&Math.abs(price/x.current_price-1)<=.1).sort((a,b)=>b.market_cap-a.market_cap)[0]||null},
+  pick(T,caps,no,o){                             // T = [{s,p,v,ch}] Bitget futures; o = {cap, vol, by: 'vol' | 'cap' | 'turn'}
+    const rows=[],none=[],wait=[];
+    for(const t of T){if(!(t.v>=o.vol))continue;const c=caps[t.s];
+      if(c?.mc>0){if(c.mc<=o.cap)rows.push({...t,mc:c.mc,all:c.vol,turn:t.v/c.mc})}else(no[t.s]||!SMALL.ask(t.s)?none:wait).push(t)}
+    const by={vol:(a,b)=>b.v-a.v,cap:(a,b)=>a.mc-b.mc,turn:(a,b)=>b.turn-a.turn}[o.by]||((a,b)=>b.v-a.v);
+    return{rows:rows.sort(by),none:none.sort((a,b)=>b.v-a.v),wait:wait.length}}
+};
+if(typeof module!=='undefined')module.exports=SMALL;
 
 </script>
 <script>
@@ -752,9 +789,35 @@ async function hot(){
   }catch{$('hotT').textContent=hotAt?'not updating since '+hm(hotAt/1000):'no data right now, trying again'}
   hotBusy=false;hotD=1}
 
+// ---- small coins (small.js, version 9.4): Bitget futures by market cap (CoinGecko) and volume, only while the Market page is open
+let sm=store.get('sm',{cap:5e6,vol:1e5,by:'vol'}),smL=[],smAt=0,smBusy=false;const smNo=store.get('smNo',{});
+async function smLoad(){
+  if(smBusy||tab!=='Market'||document.hidden)return;smBusy=true;
+  try{
+    if(!smL.length||Date.now()-smAt>3e5){const Q=await contracts();
+      smL=(await get(B2+'tickers?productType=USDT-FUTURES')).data.filter(x=>x.symbol.endsWith('USDT')).map(x=>({s:x.symbol.slice(0,-4),p:+x.lastPr,ch:+x.change24h,v:+x.usdtVolume}))
+        .filter(x=>x.p>0&&!Q.has(x.s)&&!['USDC','FDUSD','USDE'].includes(x.s));smAt=Date.now()}
+    smDraw();
+    for(const l of SMALL.todo(smL.filter(t=>t.v>=sm.vol).sort((a,b)=>b.v-a.v).map(t=>t.s),caps,smNo,Date.now())){
+      if(tab!=='Market'||document.hidden)break;const w=15e3-(Date.now()-capBusy);if(w>0)await wait(w);capBusy=Date.now();
+      try{const d=await get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&include_tokens=all&order=market_cap_desc&per_page=250&symbols='+l.map(s=>strip(s)[0].toLowerCase()).join(','));
+        for(const s of l){const[b,k]=strip(s),t=smL.find(x=>x.s===s),x=t&&SMALL.match(d,b,t.p/k);if(x)caps[s]={id:x.id,mc:x.market_cap,fdv:x.fully_diluted_valuation,vol:x.total_volume,at:Date.now()};else smNo[s]=Date.now()}
+        store.set('caps',caps);store.set('smNo',smNo)}catch{await wait(6e4)}        // CoinGecko said no (too many calls): wait a minute
+      smDraw()}
+  }catch{$('smT').textContent='no data right now, trying again'}
+  smBusy=false;smDraw()}
+function smDraw(){
+  if(tab!=='Market')return;
+  for(const[id,k,v]of[['smCap','c',sm.cap],['smVol','v',sm.vol],['smBy','b',sm.by]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]===String(v))));
+  const r=SMALL.pick(smL,caps,smNo,sm);
+  $('small').innerHTML=r.rows.slice(0,100).map(x=>`<li><button class="row" data-s="${esc(x.s)}"><b>${esc(x.s)}</b><b class="n">cap ${usd(x.mc)}</b><span class="dim">Bitget futures ${usd(x.v)} in 24h, ${x.turn>=10?x.turn.toFixed(0)+' times':(x.turn*100).toFixed(0)+'% of'} its cap${fin(x.all)?'<br>Spot, all exchanges '+usd(x.all):''}</span><span class="n ${cls(x.ch)}">${pc(x.ch)}</span></button></li>`).join('')
+    ||`<li class="dim" style="padding:10px 0">${smL.length?'No coin fits.':'Loading…'}</li>`;
+  $('smT').textContent=smL.length?`${r.rows.length} coin${r.rows.length===1?'':'s'} up to ${usd(sm.cap)}${r.rows.length>100?' (first 100 shown)':''}`+(r.wait?` · looking up ${r.wait} market caps (the first time 2-4 minutes, then kept 6 hours)…`:'')+' · prices '+hm(smAt/1000):'loading…';
+  $('smU').hidden=!r.none.length;$('smUs').textContent=`${r.none.length} coins with no market cap at CoinGecko (left out)`;$('smUl').textContent=r.none.map(x=>x.s+' '+usd(x.v)).join(' · ')}
+
 // ---- live scan (scan.js): the whole market once a minute, only while the page is open
-let looks=[],evs=store.get('evs',[]),pw=store.get('pw',15),scBusy=false,scOn=store.get('scOn',true);
-if(!Array.isArray(evs))evs=[];evs=evs.filter(e=>e&&e.p>0&&Date.now()/1000-e.t<SCAN.RECORD);let clearT=store.get('clearT',0);const today=()=>evs.filter(e=>e.t>clearT&&Date.now()/1000-e.t<SCAN.OLD);if(![1,5,15,60].includes(pw))pw=15;
+let looks=[],openT=0,evs=store.get('evs',[]),pw=store.get('pw',15),scBusy=false,scOn=store.get('scOn',true);
+if(!Array.isArray(evs))evs=[];evs=evs.filter(e=>e&&e.p>0&&Date.now()/1000-e.t<SCAN.RECORD);if(!store.get('fix94',0)){SCAN.reread(evs);store.set('evs',evs);store.set('fix94',1)}let clearT=store.get('clearT',0);const today=()=>evs.filter(e=>e.t>clearT&&Date.now()/1000-e.t<SCAN.OLD);if(![1,5,15,60].includes(pw))pw=15;
 const last=s=>looks.at(-1)?.m.get(s),pNow=s=>now(s)||last(s)?.[0]||hotP[s],ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'},tms=x=>x>=9.5?Math.round(x)+'x':x.toFixed(1)+'x';
 const said=e=>e.k==='jump'?`${pc(e.d)} in ${e.m} min${e.x>=2?`, ${tms(e.x)} the usual volume`:''}`:e.k==='vol'?`${tms(e.x)} the usual volume, price quiet`:`open interest ${pc(e.oi)} in 15 min, price flat`;
 function add(e){const L=evs.find(q=>q.s===e.s&&q.k===e.k&&e.t-q.t<SCAN.REST&&q.t-e.t<SCAN.REST);if(L)return false;evs.push(e);evs.sort((a,b)=>b.t-a.t);evs=evs.slice(0,4000);return true}
@@ -767,19 +830,20 @@ async function boot(Q){                     // opened, or back after a pause: th
 async function closer(h,T){                 // a coin stands out: its own candles, then the same minutes on Gate
   const c=closed((await bitget(h.s,'1m',300)).sort((a,b)=>a[0]-b[0]),'1m'),f=SCAN.check(c,h);if(!f)return;const p=last(h.s)?.[0];if(!p)return;
   let g=null;try{const q=(await gate(h.s,'1m',25)).sort((a,b)=>a[0]-b[0]);if(q.length>f.m+1){const d=q.at(-1)[4]/q.at(-1-f.m)[4]-1;g=f.side?f.side*d>=Math.abs(f.d)/2:Math.abs(q.at(-1)[4]/p-1)<.02}}catch{}
-  add({s:h.s,k:h.k,...f,t:T,p,v:last(h.s)[2],g})}
+  const L=h.k==='jump'&&T-f.m*60<openT&&SCAN.late(c,h,openT);add({s:h.s,k:h.k,...f,t:T,p,v:last(h.s)[2],g,...(L?{past:2}:{})})}
 async function priceAt(s,t){                // price at the end of that minute, from the exchange's own history; NaN = it answered but has nothing for that minute
   for(const w of['candles','history-candles']){const d=await get(`${B2}${w}?symbol=${s}USDT&granularity=1m&limit=5&productType=usdt-futures&endTime=${Math.floor((t+60)*1000)}`),r=(d.data||[]).map(x=>[x[0]/1000+60,+x[4]]).filter(x=>x[1]>0&&Math.abs(x[0]-t)<=240).sort((a,b)=>Math.abs(a[0]-t)-Math.abs(b[0]-t))[0];if(r)return r[1]}return NaN}
-async function later(){                     // what happened 1, 4 and 24 hours after every alert, also when the page was closed at that time: at most four questions a minute
-  const T=Date.now()/1000;let n=0;for(const e of evs)for(const[k,h]of[['h1',1],['h4',4],['h24',24]]){if(k in e||T-e.t<h*3600+90||n>=4)continue;n++;try{const p=await priceAt(e.s,e.t+h*3600);e[k]=p>0?+(p/e.p-1).toFixed(5):null}catch(x){if(/HTTP 40[04]/.test(x.message))e[k]=null}}}      // null = this coin is gone: never asked again
+async function later(){                     // what happened 1, 4 and 24 hours after every alert, also when the page was closed at that time: at most 40 results a minute, five at a time
+  const Q=SCAN.due(evs,Date.now()/1000).slice(0,40);for(let i=0;i<Q.length;i+=5){if(i)await wait(700);
+    await Promise.all(Q.slice(i,i+5).map(async([e,k,t])=>{try{const p=await priceAt(e.s,t);e[k]=p>0?+(p/e.p-1).toFixed(5):null}catch(x){if(/HTTP 40[04]/.test(x.message))e[k]=null}}))}}      // null = this coin is gone: never asked again
 async function scan(){
   if(!scOn||document.hidden||scBusy)return;scBusy=true;
   try{
     const Q=await contracts(),d=(await get(B2+'tickers?productType=USDT-FUTURES')).data,T=Math.floor(Date.now()/1000),m=new Map();
     for(const x of d){const s=x.symbol.slice(0,-4);if(x.symbol.endsWith('USDT')&&+x.lastPr>0&&!Q.has(s)&&!['USDC','FDUSD','USDE'].includes(s)){m.set(s,[+x.lastPr,+x.holdingAmount,+x.usdtVolume,+x.change24h]);hotP[s]=+x.lastPr}}
-    if(looks.length&&T-looks.at(-1).t>200)looks=[];const first=!looks.length;looks.push({t:T,m});looks=looks.filter(h=>T-h.t<=SCAN.KEEP*60);if(first){liveDraw();picksDraw();await boot(Q)}
+    if(looks.length&&T-looks.at(-1).t>200)looks=[];const first=!looks.length;if(first)openT=T;looks.push({t:T,m});looks=looks.filter(h=>T-h.t<=SCAN.KEEP*60);if(first){liveDraw();picksDraw();await boot(Q)}
     else{const R=SCAN.rows(looks),C=SCAN.find(R).filter(h=>!evs.some(e=>e.s===h.s&&e.k===h.k&&T-e.t<SCAN.REST)).slice(0,5);for(const h of C)try{await closer(h,T)}catch{}}
-    await later();evs=evs.filter(e=>T-e.t<SCAN.RECORD);store.set('evs',evs);liveDraw();picksDraw();marks();capsFor([...coins,...picks().map(x=>x.s)])
+    evs=evs.filter(e=>T-e.t<SCAN.RECORD);store.set('evs',evs);liveDraw();await later();store.set('evs',evs);liveDraw();picksDraw();marks();capsFor([...coins,...picks().map(x=>x.s)])
   }catch{$('scT').textContent=looks.length?'not updating since '+hm(looks.at(-1).t):'no data right now, trying again'}
   scBusy=false}
 function picks(){                           // the second line of the chart page: fresh alerts first, then the calmer list
@@ -802,17 +866,18 @@ function liveDraw(){
   const V=R.filter(r=>r.v>=SCAN.SMALL&&Number.isFinite(r.d[pw])).sort((a,b)=>b.d[pw]-a.d[pw]),li=r=>`<li><button class="row" data-s="${esc(r.s)}"><b>${esc(r.s)}</b><b class="n ${cls(r.d[pw])}">${pc(r.d[pw])}</b></button></li>`;
   $('fUp').innerHTML=V.slice(0,5).filter(r=>r.d[pw]>0).map(li).join('');$('fDn').innerHTML=V.slice(-5).reverse().filter(r=>r.d[pw]<0).map(li).join('');
   const I=today();$('inN').textContent=I.length?`${I.length} in the last 24 hours`:'Nothing unusual yet. New alerts come here while the page is open.';
-  $('inbox').innerHTML=I.slice(0,60).map(e=>{const p=pNow(e.s),[w,c]=SCAN.state(e,p,T),g=p/e.p-1;return`<li><button class="row" data-s="${esc(e.s)}"><b>${esc(e.s)} <span class="st ${c}">${w}</span>${SCAN.thin(e)?' <span class="st warn">thin</span>':''}</b><b class="n ${cls(g)}">${pc(g)}</b><span class="dim">${said(e)}${e.g===true?' · on Gate too':e.g===false?' · not on Gate':''}${caps[e.s]?' · cap '+usd(caps[e.s].mc):''}<br>${hm(e.t)}, ${ago(e.t)}${e.past?', before you opened the page':''}, at $${fmt(e.p,prec(e.p))}</span><span class="n dim">since</span></button></li>`}).join('');
-  const J=evs.filter(e=>e.k==='jump').length,Th=evs.filter(SCAN.thin),Nr=evs.filter(e=>!SCAN.thin(e)),H=[['1 hour','h1'],['4 hours','h4'],['24 hours','h24']],C=H.map(([n,k])=>[n,SCAN.score(Nr,k)]),day0=evs.length?day(evs.at(-1).t):'';
+  $('inbox').innerHTML=I.slice(0,60).map(e=>{const p=pNow(e.s),[w,c]=SCAN.state(e,p,T),g=p/e.p-1;return`<li><button class="row" data-s="${esc(e.s)}"><b>${esc(e.s)} <span class="st ${c}">${w}</span>${SCAN.thin(e)?' <span class="st warn">thin</span>':''}</b><b class="n ${cls(g)}">${pc(g)}</b><span class="dim">${said(e)}${e.g===true?' · on Gate too':e.g===false?' · not on Gate':''}${caps[e.s]?' · cap '+usd(caps[e.s].mc):''}<br>${hm(e.t)}, ${ago(e.t)}${e.past===2?', the move began before you opened the page':e.past?', before you opened the page':''}, at $${fmt(e.p,prec(e.p))}</span><span class="n dim">since</span></button></li>`}).join('');
+  const J=evs.filter(e=>e.k==='jump').length,G=SCAN.groups(evs),H=[['1 hour','h1'],['4 hours','h4'],['24 hours','h24']],C=E=>H.map(([n,k])=>[n,SCAN.score(E,k)]),day0=evs.length?day(evs.at(-1).t):'';
   const tb=(t,C)=>`<tr class="me"><td colspan="4">${t}</td></tr>`+C.map(([n,k])=>`<tr><td>${n}</td><td>${k.n?`${k.on} of ${k.n}`:'–'}</td><td class="${cls(k.avg)}">${k.n?pc(k.avg,2):'–'}</td><td>${k.qn?`${k.q2} of ${k.qn}`:'–'}</td></tr>`).join('');
-  $('rcN').textContent=evs.length?`${evs.length} alerts since ${day0}: ${J} fast moves and ${evs.length-J} with a quiet price (volume or open interest)`:'Empty. Every alert is written down here with what happened later.';
-  $('rcT').innerHTML=tb(`Normal coins, ${Nr.length} alerts`,C)+tb(`Thin coins, ${Th.length} alerts`,H.map(([n,k])=>[n,SCAN.score(Th,k)]));
-  $('rcS').textContent=C[0][1].n<100?`Too early to judge: ${C[0][1].n} fast moves of normal coins have a result, and it takes about 100 in each group. Half of them going on is what a coin toss gives.`:'Half of them going on is what a coin toss gives. Fees and bad fills cost about 0.4% on top, in thin coins more.'}
+  $('rcN').textContent=evs.length?`${evs.length} alerts since ${day0}: ${G.live.length+G.thin.length} seen live, ${G.past.length} from before you opened the page. ${J} are fast moves, ${evs.length-J} had a quiet price (volume or open interest).`:'Empty. Every alert is written down here with what happened later.';
+  $('rcT').innerHTML=tb(`Seen live, normal coins: ${G.live.length} alerts`,C(G.live))+tb(`Seen live, thin coins: ${G.thin.length} alerts`,C(G.thin))+tb(`Before you opened the page: ${G.past.length} alerts`,C(G.past));
+  const n1=SCAN.score(G.live).n,dd=SCAN.days(G.live),W=SCAN.due(evs,T).length;$('rcW').textContent=W?`${W} result${W===1?' is':'s are'} still being read, up to 40 a minute while the page is open.`:'';
+  $('rcS').textContent=n1<100||dd<10?`Too early to judge: ${n1} fast move${n1===1?'':'s'} of normal coins seen live ${n1===1?'has':'have'} a result${n1?`, from ${dd} day${dd===1?'':'s'}`:''}. It takes about 100, from at least 10 different days. Half of them going on is what a coin toss gives.`:'Half of them going on is what a coin toss gives. Fees and bad fills cost about 0.4% on top, in thin coins more.'}
 function onMinute(){setTimeout(()=>{scan();onMinute()},60100-Date.now()%6e4+1500)}
 
 // ---- start
 const pick=s=>{const k=coins.indexOf(s);if(k>=0){guest='';coin=k}else guest=s;go('Chart');show();if(!tick[s])ticks()};
-function go(t){tab=t;for(const n of['Chart','Live','Coins','Market'])$('t'+n).hidden=n!==t;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));list();liveDraw();scrollTo(0,0);turn()}
+function go(t){tab=t;if(t==='Market')setTimeout(smLoad,300);for(const n of['Chart','Live','Coins','Market'])$('t'+n).hidden=n!==t;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));list();liveDraw();scrollTo(0,0);turn()}
 const full=on=>document.body.classList.toggle('full',on);
 const flat=matchMedia('(orientation:landscape) and (max-height:520px)'),turn=()=>full(tab==='Chart'&&flat.matches);
 function clock(){const ok=Date.now()-lastOk<3e4;$('live').className=ok?'':'off';$('liveT').textContent=lastOk?(ok?'Live ':'Not updating since ')+new Date(lastOk).toLocaleTimeString('en-GB'):'connecting…'}
@@ -833,7 +898,9 @@ function start(){
   $('coins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const g=guest;$('cmsg').textContent=keep(g)?'':'The list is full (20 coins).';if(!guest){show();ticks();hot()}return}guest='';coin=+b.dataset.k;show()});
   $('tfs').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(b){tf=b.dataset.tf;show()}});
   document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
-  for(const i of['hot','picks','fUp','fDn','inbox'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(b.dataset.s)});
+  for(const[id,k,f]of[['smCap','c',v=>sm.cap=+v],['smVol','v',v=>sm.vol=+v],['smBy','b',v=>sm.by=v]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset[k]);store.set('sm',sm);smDraw();smLoad()});
+  setInterval(()=>{if(!document.hidden&&tab==='Market')smLoad()},6e4);
+  for(const i of['hot','picks','fUp','fDn','inbox','small'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(b.dataset.s)});
   $('puW').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){pw=+b.dataset.w;store.set('pw',pw);liveDraw()}});
   $('scOn').addEventListener('click',()=>{scOn=!scOn;store.set('scOn',scOn);liveDraw();picksDraw();scan()});$('scX').addEventListener('click',()=>{clearT=Date.now()/1000;store.set('clearT',clearT);liveDraw();picksDraw()});
   $('rcC').addEventListener('click',async()=>{const f=v=>Number.isFinite(v)?(v*100).toFixed(2):'';const t='time UTC,coin,kind,side,first move %,minutes,times volume,open interest %,price,volume 24h $,thin,on Gate,before opening,after 1h %,after 4h %,after 24h %\n'+evs.map(e=>[new Date(e.t*1000).toISOString().slice(0,16),e.s,e.k,e.side,f(e.d),e.m,Number.isFinite(e.x)?e.x.toFixed(1):'',f(e.oi),e.p,Math.round(e.v)||'',SCAN.thin(e)?'yes':'',e.g===true?'yes':e.g===false?'no':'',e.past?'yes':'',f(e.h1),f(e.h4),f(e.h24)].join()).join('\n');let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}$('rcC').textContent=ok?`Copied ${evs.length} alerts`:'This phone did not allow copying';setTimeout(()=>$('rcC').textContent='Copy the whole record',4000)});
