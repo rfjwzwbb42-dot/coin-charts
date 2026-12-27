@@ -26,7 +26,7 @@ h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0
 .top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:1px solid var(--line);margin-bottom:8px}
 .top div{padding:4px 0 5px 10px;border-left:1px solid var(--line)}.top div:first-child{border-left:0;padding-left:0}
 .top span,.k{display:block;font-size:13px;color:var(--mut);line-height:1.3}.top b{font-size:17px;font-weight:600}.warn{color:var(--res)}
-.tfs{display:flex;gap:6px;margin:0 0 8px}.tfs button{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:var(--pale);border-radius:10px;font-weight:600}
+.tfs{display:flex;gap:6px;margin:0 0 8px}.tfs button{flex:1 1 0;padding:0 2px;min-height:44px;border:1px solid var(--line);background:var(--pale);border-radius:10px;font-weight:600}
 .tfs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .box{position:relative;height:clamp(320px,50vh,640px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 #chart{position:absolute;inset:0;z-index:1}#bands{position:absolute;inset:0;z-index:0;pointer-events:none}#bands div{position:absolute;left:0}
@@ -67,6 +67,7 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 .pulse{display:flex;align-items:flex-end;gap:3px;height:112px;margin:8px 0 0}.pulse i{flex:1;border-radius:4px 4px 0 0;background:var(--mut);min-height:2px}.pulse i.a{background:var(--res)}.pulse i.c{background:var(--sup)}.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:3px}
 .say2{font:600 20px/1.25 "Space Grotesk",Inter,sans-serif;margin:12px 0 0}.fast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.fast .row{min-height:46px;padding:7px 0}.fast h3{font-size:14px;font-weight:600;margin:0;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:350px){#tfs{gap:4px}#tfs button{font-size:14px;padding:0}}
 nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative;white-space:nowrap}nav.tabs i{position:absolute;top:5px;left:calc(50% + 16px);min-width:18px;height:18px;border-radius:9px;background:var(--cob);color:#fff;font:600 12px/18px Inter,system-ui,sans-serif;padding:0 5px}
 #note{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);left:var(--gl);right:var(--gr);max-width:868px;margin:0 auto;text-align:left;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:11px 15px;box-shadow:0 6px 24px #0005;line-height:1.35}#note b{display:block;font-size:16px}body.full #note{display:none}
 .row .nu{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cob);margin-right:7px;vertical-align:1px}
@@ -78,7 +79,7 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <div class="lab"><span>Interesting now</span><span id="pickT"></span></div><nav class="picks" id="picks" aria-label="Interesting now"></nav>
 <main class="wrap">
 <div class="top"><div><span>Market cap</span><b id="mc">…</b></div><div><span>Volume 24h</span><b id="vol">…</b></div><div><span>Cost to sell $1K</span><b id="liq">…</b></div></div>
-<div class="tfs" id="tfs" role="group" aria-label="Timeframe"><button data-tf="1m">1m</button><button data-tf="15m">15m</button><button data-tf="1H">1H</button><button data-tf="4H">4H</button><button data-tf="1D">1D</button><button id="full" type="button" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2H2v5M11 2h5v5M7 16H2v-5M11 16h5v-5"/></svg></button></div>
+<div class="tfs" id="tfs" role="group" aria-label="Timeframe"><button data-tf="1m">1m</button><button data-tf="15m">15m</button><button data-tf="1H">1H</button><button data-tf="4H">4H</button><button data-tf="1D">1D</button><button data-tf="1W">1W</button><button id="full" type="button" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2H2v5M11 2h5v5M7 16H2v-5M11 16h5v-5"/></svg></button></div>
 <div class="box"><div id="bands"></div><div id="chart"></div><canvas id="map"></canvas><div id="legend" hidden></div></div>
 <div id="cmsg" class="dim" role="status"></div>
 <div class="tfs vs" id="views" role="group" aria-label="What the chart shows"><button data-v="L">Levels</button><button data-v="V">Volume</button><button data-v="O">Orders</button></div>
@@ -131,7 +132,7 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <small class="dim">Order</small><div class="seg" id="smBy" role="group" aria-label="Order"><button data-b="vol">Most volume</button><button data-b="cap">Smallest cap</button><button data-b="turn">Volume ÷ cap</button></div>
 <small id="smT" class="dim">loading…</small><ul class="list" id="small"></ul>
 <details id="smU" hidden><summary id="smUs"></summary><p class="dim" id="smUl"></p></details>
-<details id="how"><summary>How to read this page</summary><p class="dim">Version 9.5, 27 December 2026</p>
+<details id="how"><summary>How to read this page</summary><p class="dim">Version 9.6, 27 December 2026</p>
 <p><b>Small coins</b> (Market page). Every coin on Bitget futures up to the market cap you choose ($2M to $50M), with at least the 24-hour Bitget volume you choose, ordered by volume, by the smallest cap, or by volume ÷ cap. Market caps come from CoinGecko (looked up only while this page is open: the first time takes 2-4 minutes, because CoinGecko answers a few calls a minute; then they are kept on this phone for 6 hours); a coin counts only if CoinGecko's price fits Bitget's. Coins without a market cap at CoinGecko are named below the list. A list to look at, not a signal.</p>
 <p><b>Live scan.</b> While this page is open, it looks at every coin on Bitget futures once a minute (about 460 coins, tokenized stocks left out). A coin that stands out is checked with its own 1-minute candles: is this unusual for <i>this</i> coin? Then the page asks Gate whether the same move happened there.</p>
 <p><b>Three kinds of alerts.</b> Only coins that trade $200K or more a day on Bitget futures. Under $500K a coin is marked "thin": one small order can move it, so more of these alerts will be false. They have their own lines in the record. A fast move: 2.5% in 5 minutes or 4% in 15 minutes, and at least 5 times what the coin usually does. Volume: 5 times the usual while the price is quiet. Open interest: 4% more or less in 15 minutes while the price is flat.</p>
@@ -148,6 +149,7 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <p><b>Growing, shrinking, moves with the price.</b> The page compares its own looks, every 30 seconds, only while it is open. If orders disappear at a price that was never reached, they were pulled. If the price was there, nobody can tell from outside whether they were filled or pulled.</p>
 <p><b>What the map cannot see.</b> Every exchange shows only a part of its book, hidden orders are never shown, and some exchanges do not answer a web page. Missing data are named, never counted as zero. MEXC is not added: on 25 December its shown orders were 2.4 times a whole day of its own trading.</p>
 <p><b>Data use.</b> The live scan needs about 8 MB an hour. You can pause it on its page. The order map loads about 10 to 30 MB an hour while it is open, "Volume" about 0.3 MB per coin every 5 minutes. "Levels" needs very little.</p>
+<p><b>1W, the weekly chart.</b> For the big picture: where the price stood over months and years, up to about seven years back (a new coin has only a few candles). It shows only the nearest support and resistance, the same as on the other charts; all of them are in the list below the chart. If a coin was not traded for three weeks or more, the chart starts after that pause. It is not a signal: we tested on 234 weeks and 100 coins whether coins high above their 20-week average do better the next week. It did not show more than the daily chart.</p>
 <p><b>Candles.</b> Touch and hold a candle to see its numbers. "This candle" and "24h" cover different times, so they can point in different directions.</p>
 <p><b>Open interest</b> is the number of coins in open futures positions. Price up with open interest down means positions were closed during the rise. It does not say what comes next.</p>
 <p><b>Volume, times normal</b> compares the last 1, 4 or 24 hours with the average of the 7 days before.</p>
@@ -482,8 +484,8 @@ if(typeof module!=='undefined')module.exports=SMALL;
 {
 const $=id=>document.getElementById(id),LC=window.LightweightCharts;
 const MAP=['4H','1D'];                      // support and resistance come from these candles only: one map, the same on every timeframe
-const TF={'1m':{b:'1m',g:'1m',s:60,n:720},'15m':{b:'15m',g:'15m',s:900,n:672},'1H':{b:'1H',g:'1h',s:3600,n:720},'4H':{b:'4H',g:'4h',s:14400,n:540},'1D':{b:'1Dutc',g:'1d',s:86400,n:360}};
-const VIEW={'1m':120,'15m':140,'1H':130,'4H':110,'1D':110},DEF=['BTC','ETH'],B2='https://api.bitget.com/api/v2/mix/market/',GT='https://api.gateio.ws/api/v4/futures/usdt/';
+const TF={'1m':{b:'1m',g:'1m',s:60,n:720},'15m':{b:'15m',g:'15m',s:900,n:672},'1H':{b:'1H',g:'1h',s:3600,n:720},'4H':{b:'4H',g:'4h',s:14400,n:540},'1D':{b:'1Dutc',g:'1d',s:86400,n:360},'1W':{b:'1Wutc',g:'1w',s:604800,n:400}};
+const VIEW={'1m':120,'15m':140,'1H':130,'4H':110,'1D':110,'1W':110},DEF=['BTC','ETH'],B2='https://api.bitget.com/api/v2/mix/market/',GT='https://api.gateio.ws/api/v4/futures/usdt/';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let mapV=store.get('view','L'),win=store.get('win',5),coins=store.get('coins',DEF),coin=0,guest='',tf=store.get('tf','4H'),tab='Chart',mine=store.get('mine',{}),chart,cs,vs,lines=[],bands=[],bkey='',run=0,lastOk=0,failed='',editing=false;
 if(!Array.isArray(coins)||!coins.length)coins=DEF.slice();if(!TF[tf])tf='4H';if(!mine||typeof mine!=='object')mine={};if(!['L','V','spot','fut','B'].includes(mapV))mapV='L';let vd=store.get('vd',7);if(![3,7,30].includes(vd))vd=7;const ord=()=>['spot','fut','B'].includes(mapV);if(![1,5,15,60].includes(win))win=5;
@@ -510,7 +512,8 @@ async function candles(s,t,n){
     else if(g.length){const m=new Map(a.map(r=>[r[0],r])),both=g.filter(r=>m.has(r[0])).pop();
       if(both&&Math.abs(both[4]/m.get(both[0])[4]-1)<=.05){const k=m.size;for(const r of g)if(!m.has(r[0]))m.set(r[0],r);if(m.size>k)src='Bitget + Gate';a=[...m.values()]}}}
   else if(!a.length)try{a=await gate(s,t,n);src='Gate'}catch{}
-  return{c:a.sort((x,y)=>x[0]-y[0]).slice(-n),src};
+  a.sort((x,y)=>x[0]-y[0]);if(t==='1W'){let k=0;a.forEach((r,i)=>{if(i>1&&[r,a[i-1],a[i-2]].every(q=>!q[5]&&q[2]===q[3]))k=i+1});a=a.slice(k)}      // three or more weeks without a single trade: the old price before such a pause would mislead, the chart starts after it
+  return{c:a.slice(-n),src};
 }
 const closed=(c,t)=>c.filter(r=>r[0]+TF[t].s<=Date.now()/1000);
 function seen(k,t){const o=cache[k];o.zl=closed(o.c,t).at(-1)?.[0]}
@@ -581,13 +584,13 @@ function wall(){                          // waiting orders between the price an
   const top=Math.max(1,...A.map(a=>a[2]));
   el.innerHTML=A.map(a=>`<div class="wl ${a[0]}"><span>${a[1]}</span><b>${a[3]?'':'over '}${usd(a[2])}</b><i><i style="width:${Math.max(2,a[2]/top*100)}%"></i></i><span class="dim">${a[4]}${long(a[2])?', '+long(a[2]):''}</span></div>`).join('')+
     `<p class="dim" style="margin:6px 0 0">${A.length?'Bitget futures only. Orders can be pulled at any moment. In our tests they did not predict a bounce. All exchanges: tap Orders under the chart.':'No level near enough to measure.'}</p>`}
-function legend(r,q){const L=$('legend'),w=q>0?mapV==='V'?nearV(q):near8(q):'';if(!r&&!w){L.hidden=true;return}if(!r){L.innerHTML=w;L.hidden=false;return}const d=prec(r[4]);L.innerHTML=`${tf==='1D'?day(r[0]):day(r[0])+' '+hm(r[0])} · O <b>${fmt(r[1],d)}</b> H <b>${fmt(r[2],d)}</b> L <b>${fmt(r[3],d)}</b> C <b>${fmt(r[4],d)}</b> · this candle <b>${pc(r[4]/r[1]-1)}</b> · volume <b>${usd(r[5])}</b>${w?' · '+w:''}`;L.hidden=false}
+function legend(r,q){const L=$('legend'),w=q>0?mapV==='V'?nearV(q):near8(q):'';if(!r&&!w){L.hidden=true;return}if(!r){L.innerHTML=w;L.hidden=false;return}const d=prec(r[4]);L.innerHTML=`${tf==='1W'?'week of '+day(r[0])+' '+new Date(r[0]*1000).getFullYear():tf==='1D'?day(r[0]):day(r[0])+' '+hm(r[0])} · O <b>${fmt(r[1],d)}</b> H <b>${fmt(r[2],d)}</b> L <b>${fmt(r[3],d)}</b> C <b>${fmt(r[4],d)}</b> · this candle <b>${pc(r[4]/r[1]-1)}</b> · volume <b>${usd(r[5])}</b>${w?' · '+w:''}`;L.hidden=false}
 
 // ---- chart
 const bar=r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}),vbar=(r,P)=>({time:r[0],value:r[5],color:(r[4]>=r[1]?P.up:P.dn)+'88'});
 function drawZones(){
   const o=cur();if(!o)return;const P=pal(),p=o.c.at(-1)[4],L=view(sel(),p);lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];
-  bkey=key(L)+mapV;for(const z of L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side],k:z.side,d:prec(p)});
+  bkey=key(L)+mapV;for(const z of tf==='1W'?L.filter(z=>['S1','R1','In'].includes(z.name)):L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side],k:z.side,d:prec(p)});
     lines.push(cs.createPriceLine({price:z.side==='R'?z.lo:z.hi,color:P[z.side],lineWidth:zone?2:1,lineStyle:zone?LC.LineStyle.Solid:LC.LineStyle.Dashed,axisLabelVisible:true,title:mapV==='L'?z.name:''}))}
   const m=mine[sel()];if(m)lines.push(cs.createPriceLine({price:m,color:P.ink,lineWidth:2,lineStyle:LC.LineStyle.Dotted,axisLabelVisible:true,title:'Mine'}));
   $('bands').innerHTML=bands.map(()=>'<div><span></span></div>').join('');
@@ -596,7 +599,7 @@ function mark(){const r=cur()?.c.at(-1);if(r){$('chart').dataset.last=r[4];$('ch
 function draw(){
   const o=cur(),P=pal(),d=prec(o.c.at(-1)[4]);
   cs.applyOptions({upColor:P.up,downColor:P.dn,wickUpColor:P.up,wickDownColor:P.dn,borderVisible:false,priceFormat:{type:'price',precision:d,minMove:Math.pow(10,-d)}});
-  chart.applyOptions({layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:P.mut},grid:{vertLines:{color:P.grid},horzLines:{color:P.grid}},timeScale:{timeVisible:tf!=='1D',secondsVisible:false}});
+  chart.applyOptions({layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:P.mut},grid:{vertLines:{color:P.grid},horzLines:{color:P.grid}},timeScale:{timeVisible:TF[tf].s<86400,secondsVisible:false}});
   chart.priceScale('right').applyOptions({autoScale:true});   // a touch on the price numbers fixes the scale: free it, or BTC is empty after a cheap coin
   cs.setData(o.c.map(bar));vs.setData(o.c.map(r=>vbar(r,P)));drawZones();
   room();legend();mark();facts();marks();
@@ -735,7 +738,7 @@ function lqCover(st,ks){
   const m=w?.L.find(r=>r[0]==='MEXC');if(ks.includes('fut'))o.push(line('MEXC futures, <b>not counted</b>',m?`volume ${usd(m[1])}, ${pct0(m[1],Math.max(1,w.v))}`:'n/a'));
   $('lqV').innerHTML=`<dl>${o.join('')}</dl><p class="dim" style="margin:8px 0">MEXC lets no web page read its orders. When we checked them on 25 December, it showed 2.4 times a whole day of its own trading, and most big orders moved within minutes. Not in the map: BingX, KuCoin, Upbit, Bithumb, decentralised exchanges and hidden orders.</p>`}
 // the bars beside the candles
-const EXT={'1m':.006,'15m':.02,'1H':.035,'4H':.06,'1D':.12};      // the map looks closer: about three normal candles above and below the price, within limits
+const EXT={'1m':.006,'15m':.02,'1H':.035,'4H':.06,'1D':.12,'1W':.25};      // the map looks closer: about three normal candles above and below the price, within limits
 function wide(o){const r=o();if(!ord()||!r?.priceRange)return r;const p=cur()?.c.at(-1)[4];if(!p)return r;const l=cur().c.slice(-50),e=Math.min(EXT[tf]*1.6,Math.max(EXT[tf]*.4,2.7*l.reduce((a,r)=>a+(r[2]-r[3])/r[4],0)/l.length));return{...r,priceRange:{minValue:p*(1-e),maxValue:p*(1+e)}}}
 let sig='',sums={};
 function paint(){
