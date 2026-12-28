@@ -60,5 +60,6 @@ function summary(K,T,NAMES,PRAC,fair){           // the numbers of the laborator
   o.minute={n:m.length,other:m.filter(k=>k.m1.w!==k.r.w).length,not:D.length-m.length,sum15:r2(m.reduce((s,k)=>s+k.r.usd,0)),sum1:r2(m.reduce((s,k)=>s+k.m1.usd,0))};
   // by hand: only triggered cards say something. record = as if every card had been shown at once; page = cards that really stood on the page
   const h=V.filter(k=>k.pub&&k.r?.f!==undefined).map(PRAC.hand),p=h.filter(x=>x.page!==null);o.hand={n:h.length,record:h.filter(x=>x.record).length,before:V.filter(k=>k.pub&&k.r?.f!==undefined&&PRAC.fill(k)<(k.pc||k.pub)).length,shown:p.length,page:p.filter(x=>x.page).length};
-  o.data=complete(K,PRAC);return o}
+  o.data=complete(Y,PRAC);      // cards of version 3: the older ones had no trades and no history of open interest, that cannot be repaired
+  return o}
 module.exports={market,context,book,fees,trades,inputs,known,missing,complete,diagnose,path,summary,at,range};
