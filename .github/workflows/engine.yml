@@ -1,0 +1,21 @@
+name: card engine
+# Practice cards from public prices, every quarter of an hour. Free: standard runner, public repository. A late or missing run is caught up by the next one.
+on:
+  schedule:
+    - cron: "3,18,33,48 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["engine/**", ".github/workflows/engine.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: engine
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash engine/run.sh
