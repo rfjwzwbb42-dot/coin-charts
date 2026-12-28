@@ -39,7 +39,7 @@ const J={
     const age=now-k.t,d=(k.r?.at||now)-k.t;for(const[f,a,b]of[['15m',6.5,1.3],['1H',29,5],['4H',88,30]])if(age<a*86400&&d<b*86400)return f;return age<88*86400?'4H':'1D'},
   marks(k,c,all){                                // where on the chart c: made (only for the opened card), triggered, closed -> [{time, position, shape, text, up}]
     const o=[],r=k.r||{},L=k.side>0,put=(t,x)=>{if(t<c[0][0])return;const b=c.filter(q=>q[0]<=t).at(-1);o.push({time:b[0],...x})},m=x=>(x<0?'−$':'+$')+Math.abs(x).toFixed(0),side=L?'belowBar':'aboveBar',other=L?'aboveBar':'belowBar';
-    if(all)put(k.t,{position:other,shape:'circle',text:'card made'});if(r.f!==undefined)put(r.f,{position:side,shape:L?'arrowUp':'arrowDown',text:L?'long triggered':'short triggered'});
+    if(all)put(k.t,{position:other,shape:'circle',text:(L?'LONG':'SHORT')+' card made'});if(r.f!==undefined)put(r.f,{position:side,shape:L?'arrowUp':'arrowDown',text:L?'long triggered':'short triggered'});
     if(J.traded(k))put(r.at-1,{position:other,shape:'square',up:r.usd>0,text:`${{TARGET:'target',STOP:'stop loss',TIME:'time over'}[r.w]} ${m(r.usd)}`});else if(all&&r.w==='EXPIRED')put(r.at-1,{position:other,shape:'square',text:'not triggered'});
     return o.reduce((a,x)=>{const y=a.find(z=>z.time===x.time&&z.position===x.position);if(y){y.text+=', '+x.text;y.shape=x.shape}else a.push(x);return a},[])},
   csv(A){const q=x=>`"${String(x??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")}"`,i=t=>t?new Date(t*1000).toISOString().slice(0,16).replace('T',' '):'',f=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'';
