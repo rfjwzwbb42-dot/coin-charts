@@ -8,6 +8,8 @@ const PRAC={
   PAST:{n:46524,avg:-2.44,won:17,need:19},
   CHANCE:{'L+c':[0.889,0.3,0.159],'L+h':[0.92,0.296,0.141],'L-c':[0.871,0.301,0.156],'L-h':[0.868,0.322,0.146],'S+c':[0.832,0.329,0.192],'S+h':[0.891,0.309,0.147],'S-c':[0.876,0.334,0.185],'S-h':[0.908,0.327,0.161]},      // of 53,297 past cards (docs/LEARN_PR3.md): [share triggered, TP1 before the stop, won], the last two of the triggered ones
   RIPE:8*86400+3600,                              // a card teaches only when it has had its full time (1 day waiting, 7 days trade), however early it finished: fast trades are nearly all losers (half of all trades end within 4 hours, -$12.87 on average; all together -$2.44)
+  WIND:.02,                                       // the engine "with Bitcoin": only shorts when Bitcoin fell 2% or more in 24 hours, only longs when it rose 2% or more, nothing between
+  wind:k=>k.side*k.b>=PRAC.WIND,
   WEIGHT:100,DAY:5,                              // the old lesson weighs as much as 100 cards; one day counts for at most 5 cards of a kind (one day is one market)
   kind:(side,btc,ch)=>(side>0?'L':'S')+(btc>=0?'+':'-')+(-side*ch>=PRAC.HARD?'h':'c'),      // long or short, Bitcoin up or down in 24 hours, and did the coin run hard (5% or more) towards the level?
   name:g=>`${g[0]==='L'?'Long':'Short'}, Bitcoin ${g[1]==='+'?'up':'down'}, coin ${g[2]==='h'?(g[0]==='L'?'falling hard':'rising hard'):'calm'}`,
@@ -17,8 +19,13 @@ const PRAC={
     if(!o)return null;const e=side>0?z.hi:z.lo,sl=Math.max(PRAC.LOSS[0],side>0?1-z.lo*.997/e:z.hi*1.003/e-1),tp=Math.min(PRAC.GOAL[1],side>0?o.lo*.998/e-1:1-o.hi*1.002/e);
     return sl<=PRAC.LOSS[1]&&tp>=PRAC.GOAL[0]&&tp>=PRAC.TIMES*sl?{e,sl:+sl.toFixed(4),tp:+tp.toFixed(4),z:PRAC.SIZE}:null},
   full:k=>!(k.z>0)||k.z===PRAC.SIZE?k:{...k,z:PRAC.SIZE,...(Number.isFinite(k.r?.usd)?{r:{...k.r,usd:+(k.r.usd*PRAC.SIZE/k.z).toFixed(2)}}:{})},      // the first cards (28 Dec 2026, before 12:50 UTC) had smaller positions: the same card with $1,000
+  net:k=>k.r.usd+(k.fu||0),                        // THE result of a card since 28 Dec 2026, 23:00 UTC: after costs AND funding. Every sum, average and lesson uses it; k.r.usd alone is the official judge's result before funding
+  SEE:150,ACT:600,                               // a new card reaches an open page within about 2.5 minutes after it was published (GitHub's copy is up to 1 minute old, the page asks once a minute); a person needs 10 minutes to place the order
+  fill:k=>k.r?.f===undefined?null:k.m1?.f??k.fm??k.r.f,      // the minute the order was triggered (r.f alone is the start of the quarter of an hour)
+  hand(k){                                       // could a person have placed the order? record = counted from the moment the card was written down (as if every card had been shown), page = from the moment it really stood on the page; null = it never did
+    const f=PRAC.fill(k),see=k.pt?(k.ps||k.pt)+PRAC.SEE:null,ok=t=>f===null||f>=t+PRAC.ACT;return{f,see,record:k.pub?ok(k.pc||k.pub):null,page:see===null?null:ok(see)}},
   learn(K){                                      // K = all cards, shown or not -> {kind: {n, avg, x}}
-    const D={},o={};for(const k of K)if(PRAC.won(k)){const d=(D[k.g]??={})[Math.floor(k.t/86400)]??=[0,0];d[0]++;d[1]+=k.r.usd}
+    const D={},o={};for(const k of K)if(PRAC.won(k)){const d=(D[k.g]??={})[Math.floor(k.t/86400)]??=[0,0];d[0]++;d[1]+=PRAC.net(k)}
     for(const g in D){let w=0,s=0,n=0,q=0;for(const[c,u]of Object.values(D[g])){const m=Math.min(c,PRAC.DAY);w+=m;s+=m*u/c;n+=c;q+=u}o[g]={n,avg:q/n,x:(PRAC.START[g]*PRAC.WEIGHT+s)/(PRAC.WEIGHT+w)}}return o},
   expect:(M,g)=>M[g]?M[g].x:PRAC.START[g],
   near:(k,p)=>k.side>0?1-k.e/p:k.e/p-1,            // how far the price still has to go to the order
@@ -33,6 +40,6 @@ const PRAC={
   tidy(K,now){                                   // shown cards stay for the journal (two years), the others 60 days
     const S=K.filter(k=>k.sh&&now-k.t<730*86400),O=K.filter(k=>!k.sh&&now-k.t<PRAC.KEEP).sort((a,b)=>b.t-a.t).slice(0,PRAC.MAXN);return[...S,...O].sort((a,b)=>b.t-a.t)},
   check(K){                                      // does choosing help? The shown cards against all the others
-    const f=L=>({n:L.length,avg:L.length?L.reduce((a,k)=>a+k.r.usd,0)/L.length:NaN,sum:L.reduce((a,k)=>a+k.r.usd,0),won:L.filter(k=>k.r.usd>0).length}),W=K.filter(PRAC.won);return{shown:f(W.filter(k=>k.sh)),other:f(W.filter(k=>!k.sh))}}
+    const f=L=>({n:L.length,avg:L.length?L.reduce((a,k)=>a+PRAC.net(k),0)/L.length:NaN,sum:L.reduce((a,k)=>a+PRAC.net(k),0),won:L.filter(k=>PRAC.net(k)>0).length}),W=K.filter(PRAC.won);return{shown:f(W.filter(k=>k.sh)),other:f(W.filter(k=>!k.sh))}}
 };
 if(typeof module!=='undefined')module.exports=PRAC;

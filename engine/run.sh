@@ -7,6 +7,7 @@ rm -rf d; git worktree prune
 if git ls-remote --exit-code origin refs/heads/data >/dev/null; then git fetch -q --depth 1 origin data; git worktree add -q --detach d FETCH_HEAD; old=$(git -C d rev-parse HEAD)
 else git worktree add -q --detach d; git -C d checkout -q --orphan data-new; git -C d rm -rfq .; old=""; fi
 [ -f d/README.md ] || printf '# Practice cards\nMade every 15 minutes by engine/engine.js from public prices. On paper, not proven, no advice.\ncards.json = what the page shows, open.json = all open cards, all/ = every finished card by month.\n' > d/README.md
+[ -z "$old" ] || SEEN=$(git -C d log -1 --format=%ct); export SEEN=${SEEN:-}      # when the run before was published
 node engine/engine.js d
 cd d; git add -A; if git diff --cached --quiet; then echo "no change"; exit 0; fi
 day="cards $(date -u +%F)"

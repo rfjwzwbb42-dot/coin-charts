@@ -17,12 +17,26 @@ function context(k,z,t,X,M,levels){              // one card: everything measura
     speed:a?r2(-g*r1/a):null,push:a&&r15!==null?r2(-g*(4*r15-r1)/a):null,wick:w>0?r2((g>0?Math.min(l[1],l[4])-l[3]:l[2]-Math.max(l[1],l[4]))/w):null,zone:r5(z.hi/z.lo-1),turns:z.n,age:r2((t-z.t)/DAY),daily:day,hour:d.getUTCHours(),day:d.getUTCDay(),session:session(d.getUTCHours())}}
 
 const book=(d,p)=>{const S=(L,f)=>Math.round((L||[]).map(r=>[+r[0],+r[1]]).filter(r=>f(r[0])).reduce((s,r)=>s+r[0]*r[1],0));return{buy1:S(d.bids,x=>x>=p*.99),buy2:S(d.bids,x=>x>=p*.98),sell1:S(d.asks,x=>x<=p*1.01),sell2:S(d.asks,x=>x<=p*1.02)}};
-const fees=(k,F)=>{let s=0;for(const x of F||[]){const t=+x.fundingTime/1000;if(t>k.r.f&&t<=k.r.at)s-=k.side*+x.fundingRate*k.z}return r2(s)};      // funding: longs pay when the rate is above 0
+const fees=(k,F)=>{let s=0;for(const x of F||[])if(x[0]>k.r.f&&x[0]<k.r.at)s-=k.side*x[1]*k.z;return r2(s)};      // F = [[time, rate]]: longs pay a rate above 0. A trade that is closed inside a candle does not pay the fee at the end of it
+
+// who hit the market? T = the public trades up to the signal time t (not one second later), newest first: [[time, side 1 buy | -1 sell, $]]; full = the whole hour is there
+function trades(T,t){const L=T.filter(x=>x[0]<t&&x[0]>=t-3600),S=(A,f=x=>x[2])=>A.reduce((s,x)=>s+f(x),0),share=A=>{const v=S(A);return v>0?+(S(A.filter(x=>x[1]>0))/v).toFixed(3):null},v=S(L),old=T.length?T.at(-1)[0]:t,R=L.filter(x=>x[0]>=t-900);
+  return{to:t,min:L.length?Math.round((t-Math.max(t-3600,T.full?t-3600:old))/60):null,n:L.length,usd:Math.round(v),buy60:share(L),buy15:share(R),big5:v>0?+(S([...L].sort((a,b)=>b[2]-a[2]).slice(0,5))/v).toFixed(3):null}}
+
+// WHEN was each piece of information known? b = a first record. Everything in m0, c0 and f0 was known at the signal time t: closed candles and finished trades. The order book and the numbers of the ticker only from the moment we looked.
+const GROUPS=['m0','c0','f0','n0'],known=b=>b.av||{plan:b.t,m0:b.t,c0:b.t,...(b.n0?{n0:b.n0.at}:{})};
+// THE ONLY DOOR for a model: what was known at the moment `when`. Never read the groups directly. A model that uses the order book (n0) may only be judged on cards that were still waiting at that moment, or the gap itself gives the answer away.
+function inputs(b,when){const A=known(b),o={};for(const g of GROUPS)if(b[g]&&A[g]<=when)for(const q in b[g]){const v=b[g][q];if(v!==null&&typeof v==='object')for(const w in v)o[`${g}.${q}.${w}`]=v[w];else if(!['at','to','tick'].includes(q))o[`${g}.${q}`]=v}return o}
+// what should be there and is not
+const WANT={'Order book':b=>b.n0?.buy1,'Spread':b=>b.n0?.gap,'Funding rate':b=>b.n0?.fund,'Open interest now':b=>b.n0?.oi,'Open interest against 1 hour ago':b=>b.n0?.oi1,'Open interest against 4 hours ago':b=>b.n0?.oi4,'Open interest against 24 hours ago':b=>b.n0?.oi24,'Buyers against sellers, last hour':b=>b.f0?b.f0.buy60:b.n0?.buyers,'Whole market':b=>b.m0?.mid24,'Bitcoin':b=>b.m0?.BTC?.h24,'Coin: speed and range':b=>b.c0?.speed,'Coin: 7 days':b=>b.c0?.d7,'Coin: link with Bitcoin':b=>b.c0?.btc,'Coin: daily level':b=>b.c0?.daily};
+const missing=b=>Object.keys(WANT).filter(w=>{const v=WANT[w](b);return v===null||v===undefined});
+const LATE=['Order book','Spread','Funding rate','Open interest now','Open interest against 1 hour ago','Open interest against 4 hours ago','Open interest against 24 hours ago'];      // these come from the look at the live market, not from the signal time
+function complete(K,PRAC){const V=K.filter(k=>k.mi),o={};for(const w in WANT){const x={ok:0,late:0,miss:0};for(const k of V){const f=PRAC.fill(k);if(k.mi.includes(w))x.miss++;else if(LATE.includes(w)&&f!==null&&k.na>f)x.late++;else x.ok++}o[w]=x}return{n:V.length,by:o}}
 
 // what one finished card shows. fact = seen in the prices; maybe = a possible reason, never a proof. fam = the family (only when the card is mature), c = candles from the card on
-function diagnose(k){
+function diagnose(k,PRAC){
   const r=k.r,f=k.fam,F=[],m=[],a=k.af,win=n=>f?.[n]&&f[n][1]!==null&&f[n][0]!=='EXPIRED'?f[n][1]:null;
-  if(k.pub&&r.f!==undefined&&(k.m1?.f??r.f)<k.pub+600)F.push('Too fast for a hand');
+  const H=k.pub&&r.f!==undefined?PRAC.hand(k):null;if(H&&H.f<(k.pc||k.pub))F.push('Triggered before the card was written down');else if(H&&!H.record)F.push('Triggered within 10 minutes of the record');if(H?.page===false)F.push('On the page too late to place it by hand');
   if(r.w==='EXPIRED'){const x=win('IN1');if(x>0)m.push('Entry a little too far');else if(x!==null&&x<0)m.push('Waiting saved a loss');else F.push('The price never came')}
   if(r.w==='STOP'){if(r.at-r.f<=Q)F.push('Straight through the level');if(r.mf>=2*k.sl)F.push('A gain was given back');if(a){if(a.g)m.push('Stop too close');else if(a.b<=0||a.w<=-3*k.sl)m.push('Wrong direction, the stop helped')}
     if(k.bt!==undefined&&k.bt!==null&&k.side*k.bt<=-.01)m.push('Bitcoin moved against it');if(k.c0?.speed>=2)m.push('Against a very fast move');if(!m.length)m.push('Normal loss or unknown')}
@@ -31,12 +45,20 @@ function diagnose(k){
 
 function path(k,c,from,e){const o={};for(const[n,s]of[['m15',900],['h1',3600],['h4',14400],['h24',DAY],['h72',3*DAY],['d7',7*DAY]]){const i=at(c,from+s-Q);o[n]=i<0?null:r5(k.side*(c[i][4]/e-1))}return o}
 
-function summary(K,T,NAMES,PRAC){                // the numbers of the laboratory for the page and the reports
-  const V=K.filter(k=>k.ver>=2),R=V.filter(k=>k.mat),net=k=>k.r.usd+(k.fu||0),S=L=>{const F=L.filter(k=>k.r?.f!==undefined&&k.r.usd!==undefined&&PRAC.end(k));return{cards:L.length,trades:F.length,won:F.filter(k=>k.r.usd>0).length,sum:r2(F.reduce((s,k)=>s+net(k),0)),avg:F.length?r2(F.reduce((s,k)=>s+net(k),0)/F.length):null}},o={mature:R.length,days:new Set(R.map(k=>Math.floor(k.t/DAY))).size,engines:{},family:{},notes:{},chances:null};
-  o.engines={learning:S(R.filter(k=>k.sh)),frozen:S(R.filter(k=>k.fz)),fast:S(R.filter(k=>k.im)),all:S(R)};const x=Array.from({length:20},(_,i)=>S(R.filter(k=>k.rd?.includes(i)))).filter(s=>s.trades);o.engines.random={runs:x.length,avg:x.length?r2(x.reduce((s,q)=>s+q.avg,0)/x.length):null,trades:x.length?Math.round(x.reduce((s,q)=>s+q.trades,0)/x.length):0};
-  for(const n of[...NAMES,'HAND']){const P=R.filter(k=>k.fam?.[n]?.[1]!=null&&k.fam.ORIG?.[1]!=null);if(P.length)o.family[n]={n:P.length,avg:r2(P.reduce((s,k)=>s+k.fam[n][1],0)/P.length),more:r2(P.reduce((s,k)=>s+k.fam[n][1]-k.fam.ORIG[1],0)/P.length)}}
+const ENG={learning:'L',frozen:'F',fast:'I',wind:'W'};      // k.en = {L: time, F: time, I: time, W: time, R: [numbers of the blind ones]}: who took the card. Counted since the fair start (state.json, fair): all of them began with five empty places at the same moment
+function summary(K,T,NAMES,PRAC,fair){           // the numbers of the laboratory for the page and the reports. Every $ is after costs and funding (PRAC.net)
+  const V=K.filter(k=>k.ver>=2),R=V.filter(k=>k.mat),N=PRAC.net,S=L=>{const F=L.filter(k=>k.r?.f!==undefined&&k.r.usd!==undefined&&PRAC.end(k));return{cards:L.length,trades:F.length,won:F.filter(k=>N(k)>0).length,sum:r2(F.reduce((s,k)=>s+N(k),0)),avg:F.length?r2(F.reduce((s,k)=>s+N(k),0)/F.length):null}},o={mature:R.length,days:new Set(R.map(k=>Math.floor(k.t/DAY))).size,fair,engines:{},family:{},notes:{},chances:null};
+  const Y=K.filter(k=>k.ver>=3),YR=Y.filter(k=>k.mat),took=(has,L=YR)=>L.filter(has),seats=has=>{const L=Y.filter(has);return{chosen:L.length,open:L.filter(k=>!PRAC.end(k)).length}};
+  for(const n in ENG)o.engines[n]={...S(took(k=>k.en?.[ENG[n]])),...seats(k=>k.en?.[ENG[n]])};o.engines.all={...S(YR),chosen:Y.length,open:Y.filter(k=>!PRAC.end(k)).length};
+  const x=Array.from({length:20},(_,i)=>{const h=k=>k.en?.R?.includes(i);return{...S(took(h)),...seats(h)}}),t=x.filter(s=>s.trades),m1=f=>r2(x.reduce((s,q)=>s+f(q),0)/20);o.engines.random={runs:t.length,avg:t.length?r2(t.reduce((s,q)=>s+q.avg,0)/t.length):null,trades:m1(q=>q.trades),chosen:m1(q=>q.chosen),open:m1(q=>q.open)};
+  for(const n of[...NAMES,'HAND','PAGE']){const P=R.filter(k=>k.fam?.[n]?.[1]!=null&&k.fam.ORIG?.[1]!=null);if(P.length)o.family[n]={n:P.length,avg:r2(P.reduce((s,k)=>s+k.fam[n][1],0)/P.length),more:r2(P.reduce((s,k)=>s+k.fam[n][1]-k.fam.ORIG[1],0)/P.length)}}
   for(const k of K)if(PRAC.end(k)&&k.dx)for(const q of['fact','maybe'])for(const w of k.dx[q]||[])(o.notes[w]??={n:0,shown:0,q}).n++,k.sh&&o.notes[w].shown++;
-  const C=R.filter(k=>k.pr&&k.r.w!=='NODATA'),F=C.filter(k=>k.r.f!==undefined),avg=(L,f)=>L.length?r2(L.reduce((s,k)=>s+f(k),0)/L.length):null,b=(L,p,y)=>avg(L,k=>(k.pr[p]-y(k))**2);
-  o.chances={cards:C.length,fill:[avg(C,k=>k.pr.fill),avg(C,k=>+(k.r.f!==undefined)),b(C,'fill',k=>+(k.r.f!==undefined))],tp1:[avg(F,k=>k.pr.tp1),avg(F,k=>+(k.r.mf>=2*k.sl||k.r.w==='TARGET')),b(F,'tp1',k=>+(k.r.mf>=2*k.sl||k.r.w==='TARGET'))],win:[avg(F,k=>k.pr.win),avg(F,k=>+(k.r.usd>0)),b(F,'win',k=>+(k.r.usd>0))]};
-  const m=K.filter(k=>k.m1);o.minute={n:m.length,other:m.filter(k=>k.m1.w!==k.r.w).length};const h=V.filter(k=>k.pub&&(k.r?.f!==undefined||PRAC.end(k)));o.hand={n:h.length,time:h.filter(k=>k.r.f===undefined||(k.m1?.f??k.r.f)>=k.pub+600).length};return o}
-module.exports={market,context,book,fees,diagnose,path,summary,at,range};
+  const C=R.filter(k=>k.pr&&k.r.w!=='NODATA'),F=C.filter(k=>k.r.f!==undefined),avg=(L,f)=>L.length?r2(L.reduce((s,k)=>s+f(k),0)/L.length):null,b=(L,p,y)=>avg(L,k=>(k.pr[p]-y(k))**2),up=k=>+(k.r.mf>=2*k.sl||k.r.w==='TARGET');
+  o.chances={cards:C.length,fill:[avg(C,k=>k.pr.fill),avg(C,k=>+(k.r.f!==undefined)),b(C,'fill',k=>+(k.r.f!==undefined))],tp1:[avg(F,k=>k.pr.tp1),avg(F,up),b(F,'tp1',up)],win:[avg(F,k=>k.pr.win),avg(F,k=>+(N(k)>0)),b(F,'win',k=>+(N(k)>0))]};
+  // money, one way for everybody: before funding (the official judge), the funding, after it, and the same trades on 1-minute prices
+  const D=K.filter(PRAC.won),m=D.filter(k=>k.m1);o.money={trades:D.length,gross:r2(D.reduce((s,k)=>s+k.r.usd,0)),funding:r2(D.reduce((s,k)=>s+(k.fu||0),0)),net:r2(D.reduce((s,k)=>s+N(k),0)),nofund:D.filter(k=>k.fu===null||k.fu===undefined).length};
+  o.minute={n:m.length,other:m.filter(k=>k.m1.w!==k.r.w).length,not:D.length-m.length,sum15:r2(m.reduce((s,k)=>s+k.r.usd,0)),sum1:r2(m.reduce((s,k)=>s+k.m1.usd,0))};
+  // by hand: only triggered cards say something. record = as if every card had been shown at once; page = cards that really stood on the page
+  const h=V.filter(k=>k.pub&&k.r?.f!==undefined).map(PRAC.hand),p=h.filter(x=>x.page!==null);o.hand={n:h.length,record:h.filter(x=>x.record).length,before:V.filter(k=>k.pub&&k.r?.f!==undefined&&PRAC.fill(k)<(k.pc||k.pub)).length,shown:p.length,page:p.filter(x=>x.page).length};
+  o.data=complete(K,PRAC);return o}
+module.exports={market,context,book,fees,trades,inputs,known,missing,complete,diagnose,path,summary,at,range};
