@@ -1,14 +1,20 @@
 name: card engine
-# Practice cards from public prices, every quarter of an hour. Free: standard runner, public repository. A late or missing run is caught up by the next one.
+# Practice cards from public prices, about every quarter of an hour. Free: standard runner, public repository. A late or missing run is caught up by the next one.
+# GitHub's own timer comes hours late, so every run books the next one. The booked run waits in the environment "quarter" (wait timer 12 minutes, set in Settings, Environments): waiting needs no runner.
 on:
   schedule:
-    - cron: "3,18,33,48 * * * *"
+    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
+    inputs:
+      booked:
+        description: "leave empty (filled in by the run before)"
+        default: ""
   push:
     branches: [main]
     paths: ["engine/**", ".github/workflows/engine.yml"]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: engine
   cancel-in-progress: false
@@ -16,6 +22,17 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: ${{ inputs.booked && 'quarter' || 'now' }}
     steps:
       - uses: actions/checkout@v4
       - run: bash engine/run.sh
+      - name: book the next run
+        if: always()
+        env:
+          BOOKED: ${{ inputs.booked }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date +%s)
+          case "$BOOKED" in *[!0-9]*) BOOKED="";; esac
+          if [ -n "$BOOKED" ] && [ $((now - BOOKED)) -lt 420 ]; then echo "SAFETY STOP: started $((now - BOOKED)) s after booking, the wait timer is not set. No new booking."; exit 0; fi
+          gh workflow run engine.yml --repo "$GITHUB_REPOSITORY" --ref main -f booked="$now"
