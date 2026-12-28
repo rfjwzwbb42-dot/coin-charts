@@ -1,19 +1,20 @@
 // Practice cards (28 Dec 2026): a card for every coin that comes close to a support or resistance; the best five are shown, ALL of them teach. Since version 11 the engine (engine/engine.js) makes them, not the page.
-// On paper, not proven: 46,524 past cards with these rules lost $1.63 each. Judged by the rules of paper.js.
+// On paper, not proven: 46,524 past cards with these rules lost $2.44 each. Judged by the rules of paper.js.
 // A card = {id, s, side, e: limit, sl, tp, z: position in $, hold, p: price then, t, g: kind, x: what was expected, sh: 1 = shown, b, c: Bitcoin and coin in the 24 hours before, a: [first part of an hour quarter], r: result}
 const PRAC={
-  RISK:10,SIZE:1000,LOSS:[.01,.05],GOAL:[.02,.15],TIMES:2,HOLD:7*86400,      // since 10.2 stop and target come from the chart
+  SIZE:1000,LOSS:[.01,.05],GOAL:[.02,.15],TIMES:2,HOLD:7*86400,      // since 10.2 stop and target come from the chart
   MIN:.003,MAX:.01,SHOW:5,SIDE:3,REST:86400,HARD:.05,Q:900,LOST:9.5*86400,KEEP:60*86400,MAXN:2500,
-  START:{'L+c':-2.06,'L+h':-1.69,'L-c':-2.12,'L-h':-1.82,'S+c':-1.41,'S+h':-1.9,'S-c':-1.67,'S-h':-1.16},      // learned from 46,524 cards of March - November 2026 (plan B of docs/PRACTICE_PR2.md, 562 coins): all eight kinds lost
-  PAST:{n:46524,avg:-1.63,won:17,need:20},
+  START:{'L+c':-2.58,'L+h':-2.37,'L-c':-2.5,'L-h':-2.14,'S+c':-1.67,'S+h':-2.46,'S-c':-2.03,'S-h':-1.62},      // learned from 46,524 cards of March - November 2026 (plan B of docs/PRACTICE_PR2.md, 562 coins, $1,000 each): all eight kinds lost
+  PAST:{n:46524,avg:-2.44,won:17,need:19},
   WEIGHT:100,DAY:5,                              // the old lesson weighs as much as 100 cards; one day counts for at most 5 cards of a kind (one day is one market)
   kind:(side,btc,ch)=>(side>0?'L':'S')+(btc>=0?'+':'-')+(-side*ch>=PRAC.HARD?'h':'c'),      // long or short, Bitcoin up or down in 24 hours, and did the coin run hard (5% or more) towards the level?
   name:g=>`${g[0]==='L'?'Long':'Short'}, Bitcoin ${g[1]==='+'?'up':'down'}, coin ${g[2]==='h'?(g[0]==='L'?'falling hard':'rising hard'):'calm'}`,
   end:k=>['TARGET','STOP','TIME','EXPIRED','NODATA'].includes(k.r?.w),
   won:k=>k.z>0&&PRAC.end(k)&&k.r.f!==undefined&&Number.isFinite(k.r.usd),      // finished AND filled: only these teach
-  plan(side,z,o){                                // z = the zone of the order, o = the next level on the other side -> stop 0.3% behind the zone, target 0.2% before the next level, position so big that the stop costs $10; null = no room for a trade
+  plan(side,z,o){                                // z = the zone of the order, o = the next level on the other side -> stop 0.3% behind the zone, target 0.2% before the next level, always $100 x 10 = $1,000; null = no room for a trade
     if(!o)return null;const e=side>0?z.hi:z.lo,sl=Math.max(PRAC.LOSS[0],side>0?1-z.lo*.997/e:z.hi*1.003/e-1),tp=Math.min(PRAC.GOAL[1],side>0?o.lo*.998/e-1:1-o.hi*1.002/e);
-    return sl<=PRAC.LOSS[1]&&tp>=PRAC.GOAL[0]&&tp>=PRAC.TIMES*sl?{e,sl:+sl.toFixed(4),tp:+tp.toFixed(4),z:Math.min(PRAC.SIZE,Math.round(PRAC.RISK/sl/10)*10)}:null},
+    return sl<=PRAC.LOSS[1]&&tp>=PRAC.GOAL[0]&&tp>=PRAC.TIMES*sl?{e,sl:+sl.toFixed(4),tp:+tp.toFixed(4),z:PRAC.SIZE}:null},
+  full:k=>!(k.z>0)||k.z===PRAC.SIZE?k:{...k,z:PRAC.SIZE,...(Number.isFinite(k.r?.usd)?{r:{...k.r,usd:+(k.r.usd*PRAC.SIZE/k.z).toFixed(2)}}:{})},      // the first cards (28 Dec 2026, before 12:50 UTC) had smaller positions: the same card with $1,000
   learn(K){                                      // K = all cards, shown or not -> {kind: {n, avg, x}}
     const D={},o={};for(const k of K)if(PRAC.won(k)){const d=(D[k.g]??={})[Math.floor(k.t/86400)]??=[0,0];d[0]++;d[1]+=k.r.usd}
     for(const g in D){let w=0,s=0,n=0,q=0;for(const[c,u]of Object.values(D[g])){const m=Math.min(c,PRAC.DAY);w+=m;s+=m*u/c;n+=c;q+=u}o[g]={n,avg:q/n,x:(PRAC.START[g]*PRAC.WEIGHT+s)/(PRAC.WEIGHT+w)}}return o},

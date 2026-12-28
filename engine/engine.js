@@ -24,6 +24,7 @@ async function main(){
   const now=+process.env.NOW||Date.now()/1000,T=Math.floor((now-20)/Q)*Q,st=read('state.json',{v:1,start:START,last:START-Q,runs:0}),from=Math.max(st.last,T-5*86400);if(T<=st.last)return console.log('nothing new');
   if(from>st.last)(st.gaps||=[]).push([st.last,from]);
   const S={open:read('open.json',[]),done:[]},months={};for(const f of fs.existsSync(file('all'))?fs.readdirSync(file('all')).sort():[])if(f.endsWith('.jsonl'))for(const l of fs.readFileSync(file('all/'+f),'utf8').split('\n'))if(l)S.done.push(JSON.parse(l));
+  S.open=S.open.map(PRAC.full);S.done=S.done.map(PRAC.full);
   const rwa=new Set((await get('contracts?productType=usdt-futures')).filter(x=>x.isRwa==='YES').map(x=>x.symbol)),A=(await get('tickers?productType=USDT-FUTURES')).filter(x=>x.symbol.endsWith('USDT')&&!rwa.has(x.symbol)&&!STABLE.has(x.symbol.slice(0,-4)));
   const need={BTC:from-86400},say=(s,t)=>need[s]=Math.min(need[s]??1e12,t),big=new Set();for(const x of A)if(+x.usdtVolume>=MINV*.7){const s=x.symbol.slice(0,-4);big.add(s);say(s,from-86400)}
   const late=S.done.filter(k=>JOUR.traded(k)&&!k.af&&T-k.r.at<9*86400&&T>=k.r.at+86400);for(const k of S.open)say(k.s,k.t);for(const k of late)say(k.s,k.r.at);
