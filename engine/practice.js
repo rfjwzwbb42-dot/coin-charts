@@ -6,6 +6,8 @@ const PRAC={
   MIN:.003,MAX:.01,SHOW:5,SIDE:3,REST:86400,HARD:.05,Q:900,LOST:9.5*86400,KEEP:60*86400,MAXN:2500,
   START:{'L+c':-2.58,'L+h':-2.37,'L-c':-2.5,'L-h':-2.14,'S+c':-1.67,'S+h':-2.46,'S-c':-2.03,'S-h':-1.62},      // learned from 46,524 cards of March - November 2026 (plan B of docs/PRACTICE_PR2.md, 562 coins, $1,000 each): all eight kinds lost
   PAST:{n:46524,avg:-2.44,won:17,need:19},
+  CHANCE:{'L+c':[0.889,0.3,0.159],'L+h':[0.92,0.296,0.141],'L-c':[0.871,0.301,0.156],'L-h':[0.868,0.322,0.146],'S+c':[0.832,0.329,0.192],'S+h':[0.891,0.309,0.147],'S-c':[0.876,0.334,0.185],'S-h':[0.908,0.327,0.161]},      // of 53,297 past cards (docs/LEARN_PR3.md): [share triggered, TP1 before the stop, won], the last two of the triggered ones
+  RIPE:8*86400+3600,                              // a card teaches only when it has had its full time (1 day waiting, 7 days trade), however early it finished: fast trades are nearly all losers (half of all trades end within 4 hours, -$12.87 on average; all together -$2.44)
   WEIGHT:100,DAY:5,                              // the old lesson weighs as much as 100 cards; one day counts for at most 5 cards of a kind (one day is one market)
   kind:(side,btc,ch)=>(side>0?'L':'S')+(btc>=0?'+':'-')+(-side*ch>=PRAC.HARD?'h':'c'),      // long or short, Bitcoin up or down in 24 hours, and did the coin run hard (5% or more) towards the level?
   name:g=>`${g[0]==='L'?'Long':'Short'}, Bitcoin ${g[1]==='+'?'up':'down'}, coin ${g[2]==='h'?(g[0]==='L'?'falling hard':'rising hard'):'calm'}`,
@@ -19,13 +21,12 @@ const PRAC={
     const D={},o={};for(const k of K)if(PRAC.won(k)){const d=(D[k.g]??={})[Math.floor(k.t/86400)]??=[0,0];d[0]++;d[1]+=k.r.usd}
     for(const g in D){let w=0,s=0,n=0,q=0;for(const[c,u]of Object.values(D[g])){const m=Math.min(c,PRAC.DAY);w+=m;s+=m*u/c;n+=c;q+=u}o[g]={n,avg:q/n,x:(PRAC.START[g]*PRAC.WEIGHT+s)/(PRAC.WEIGHT+w)}}return o},
   expect:(M,g)=>M[g]?M[g].x:PRAC.START[g],
-  fresh(C,K,now,btc){                            // C = [{s, side, e, sl, tp, z, p, ch, v, n}] coins near a level now -> new cards, the best expectation first (then the most traded coin); five shown at the same time, three on one side, one per coin
-    const M=PRAC.learn(K),o=[],live=K.filter(k=>k.sh&&!PRAC.end(k));
-    for(const c of C){const d=c.side>0?1-c.e/c.p:c.e/c.p-1;if(!(d>=PRAC.MIN&&d<=PRAC.MAX)||K.some(k=>k.s===c.s&&k.side===c.side&&now-k.t<PRAC.REST)||o.some(k=>k.s===c.s&&k.side===c.side))continue;
-      const g=PRAC.kind(c.side,btc,c.ch);o.push({id:c.s+(c.side>0?'L':'S')+now,s:c.s,side:c.side,e:c.e,sl:c.sl,tp:c.tp,z:c.z,hold:PRAC.HOLD,p:c.p,t:now,g,x:+PRAC.expect(M,g).toFixed(2),b:btc,c:c.ch,v:c.v,n:c.n})}
-    o.sort((a,b)=>b.x-a.x||b.v-a.v);
-    for(const k of o)if(live.length<PRAC.SHOW&&live.filter(q=>q.side===k.side).length<PRAC.SIDE&&!live.some(q=>q.s===k.s)){k.sh=1;live.push(k)}
-    return o},
+  near:(k,p)=>k.side>0?1-k.e/p:k.e/p-1,            // how far the price still has to go to the order
+  fresh(C,K,now,btc){                            // C = [{s, side, e, sl, tp, z, p, ch, v, n}] coins near a level now -> new cards, none of them shown yet
+    const o=[],last=new Set(K.filter(k=>now-k.t<PRAC.REST).map(k=>k.s+k.side));for(const c of C){const d=PRAC.near(c,c.p);if(!(d>=PRAC.MIN&&d<=PRAC.MAX)||last.has(c.s+c.side))continue;last.add(c.s+c.side);
+      const g=PRAC.kind(c.side,btc,c.ch);o.push({id:c.s+(c.side>0?'L':'S')+now,s:c.s,side:c.side,e:c.e,sl:c.sl,tp:c.tp,z:c.z,hold:PRAC.HOLD,p:c.p,t:now,g,b:btc,c:c.ch,v:c.v,n:c.n})}return o},
+  choose(E,live,score){                          // the places of one engine: E = cards that can still be traded, live = its open cards, score(k) = the higher, the earlier (then the most traded coin)
+    const L=[...live],o=[];for(const k of E.map(k=>[score(k),k]).sort((a,b)=>b[0]-a[0]||b[1].v-a[1].v).map(x=>x[1]))if(L.length<PRAC.SHOW&&L.filter(q=>q.side===k.side).length<PRAC.SIDE&&!L.some(q=>q.s===k.s)){L.push(k);o.push(k)}return o},
   edge:t=>Math.ceil(t/PRAC.Q)*PRAC.Q,            // the next full quarter of an hour
   first(rows,t){                                 // the 1-minute candles from the card to the next quarter as ONE candle, so nothing between is missed. [] = there was no full minute
     const L=rows.filter(r=>r[0]>=t&&r[0]<PRAC.edge(t)).sort((a,b)=>a[0]-b[0]);return L.length?[t,L[0][1],Math.max(...L.map(r=>r[2])),Math.min(...L.map(r=>r[3])),L.at(-1)[4]]:[]},
