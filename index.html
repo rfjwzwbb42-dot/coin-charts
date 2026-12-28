@@ -19,7 +19,7 @@ h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0
 .band .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .band h1{font-size:24px;line-height:1.15}.band .big{font-size:27px;line-height:1.15}.c1{flex-wrap:nowrap!important}.c1 h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c1 .big{margin-left:auto}#chg{white-space:nowrap}.band small{font-size:13px;color:#dbe3ff}
 #live{white-space:nowrap}#live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dd3fc;margin-right:6px}#live.off i{background:#ffb27a}
-#chg{font-weight:600}
+#chg{font-weight:600}#ver{font-size:13px;line-height:1.2;color:#dbe3ff;min-height:16px;margin:-2px 0 3px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px var(--gr) 6px var(--gl);max-width:900px;margin:0 auto;scrollbar-width:none;scroll-padding-left:var(--gl)}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:0 13px;min-height:40px;font-weight:600;font-size:14px}.chips span{font-weight:400;color:var(--mut);margin-left:6px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chips button[aria-pressed=true] span{color:inherit}
@@ -69,12 +69,14 @@ nav.tabs button{flex:1;min-height:var(--nav);background:none;border:0;border-top
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:350px){#tfs{gap:4px}#tfs button{font-size:14px;padding:0}}
 nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative;white-space:nowrap}nav.tabs i{position:absolute;top:5px;left:calc(50% + 16px);min-width:18px;height:18px;border-radius:9px;background:var(--cob);color:#fff;font:600 12px/18px Inter,system-ui,sans-serif;padding:0 5px}
+.sg{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--pale);padding:12px 14px;margin:10px 0 0}.sg.on{border:2px solid var(--cob);padding:11px 13px}.sg .h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.sg .h b{font:600 21px/1.2 "Space Grotesk",Inter,sans-serif}.sg dl{margin:8px 0 6px}.sg dl div{padding:5px 0}.sg dd{font-weight:600}.sg p{margin:6px 0 0;font-size:14px;line-height:1.4}
+.sg .seg{margin:4px 0 8px}.lvb{display:flex;flex-wrap:wrap;gap:6px}.lvb button{flex:1 1 30%;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;line-height:1.2;padding:4px 6px}.lvb small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.lvb .s{color:var(--sup)}.lvb .r2{color:var(--res)}.lvb button[aria-pressed=true]{border:2px solid var(--ink)}#pcF label{display:block;font-size:13px;color:var(--mut);margin-top:8px}#pcF input{width:100%}.go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--cob);color:#fff;font-weight:600;font-size:16px;margin-top:10px}.go:disabled{background:var(--line);color:var(--mut)}.sg .btn{min-height:44px}#sbT td:last-child,#sbT th:last-child{white-space:nowrap}
 #note{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);left:var(--gl);right:var(--gr);max-width:868px;margin:0 auto;text-align:left;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:11px 15px;box-shadow:0 6px 24px #0005;line-height:1.35}#note b{display:block;font-size:16px}body.full #note{display:none}
 .row .nu{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cob);margin-right:7px;vertical-align:1px}
 </style></head><body>
 <button id="note" type="button" hidden role="status"></button>
 <section id="tChart">
-<header class="band"><div class="wrap"><div class="r c1"><h1 id="title">&nbsp;</h1><span class="big" id="price">–</span></div><div class="r"><small><span id="live" class="off"><i></i><span id="liveT">connecting…</span></span> · <span id="src"></span></small><span id="chg"></span></div></div></header>
+<header class="band"><div class="wrap"><div id="ver"></div><div class="r c1"><h1 id="title">&nbsp;</h1><span class="big" id="price">–</span></div><div class="r"><small><span id="live" class="off"><i></i><span id="liveT">connecting…</span></span> · <span id="src"></span></small><span id="chg"></span></div></div></header>
 <nav class="chips" id="coins" aria-label="My coins"></nav>
 <div class="lab"><span>Interesting now</span><span id="pickT"></span></div><nav class="picks" id="picks" aria-label="Interesting now"></nav>
 <main class="wrap">
@@ -84,7 +86,7 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <div id="cmsg" class="dim" role="status"></div>
 <div class="tfs vs" id="views" role="group" aria-label="What the chart shows"><button data-v="L">Levels</button><button data-v="V">Volume</button><button data-v="O">Orders</button></div>
 <div class="tfs vs" id="kinds" role="group" aria-label="Which orders" hidden><button data-v="spot">Spot</button><button data-v="fut">Futures</button><button data-v="B">Both</button></div>
-<div id="why"></div>
+<div id="why"></div><div id="ptW" class="dim" style="margin:0 0 8px"></div>
 <section id="vo" hidden><h2>Where it was traded</h2><div class="seg" id="days" role="group" aria-label="Period"><button data-w="3">3 days</button><button data-w="7">7 days</button><button data-w="30">30 days</button></div>
 <div class="key v"><span><i></i>spot</span><span><i class="f"></i>futures</span></div><div id="voP"></div>
 <h2>Who trades more than usual?</h2><table><thead><tr><th></th><th>24 hours</th><th>Last hour</th><th>24 hours</th></tr></thead><tbody id="voT"></tbody></table><p class="dim" id="voN" style="margin:6px 0 0"></p></section>
@@ -95,13 +97,14 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <details><summary>What this map can see</summary><div id="lqV"></div></details>
 <p class="foot">This map shows, it does not predict. In our tests big waiting orders did not hold the price, and orders, open interest and aggressive trading together did not tell a bounce from a break.</p></section>
 <h2 id="zonesH" hidden>Support and resistance</h2><div id="zones"></div>
+<h2>Paper card</h2><p class="dim" style="margin:0 0 6px">Does your eye choose better than chance? Choose a level before the price gets there. $100 x 10, on paper, no money.</p><div class="lvb" id="pcB"></div><form id="pcF" class="sg" style="display:block" hidden></form><div id="pcM" class="dim" role="status"></div>
 <h2>Orders waiting on the way</h2><div id="wall"></div>
 <h2>What changed</h2><table><thead><tr><th></th><th>1 hour</th><th>4 hours</th><th>24 hours</th></tr></thead><tbody id="changes"></tbody></table><p class="say" id="say"></p>
 <h2>How easy is it to sell?</h2><dl id="sell"></dl>
 <h2>All exchanges together</h2><dl id="all"></dl>
 <h2>Supply and positions</h2><dl id="more"></dl>
 <h2>My own line</h2><form id="mine"><input id="mineV" inputmode="decimal" autocomplete="off" aria-label="Price for my line" placeholder="Price"><button class="btn">Set</button><button class="btn" type="button" id="mineX">Clear</button></form><div class="dim" id="mineT"></div>
-<p class="foot">Information only, not buy/sell advice. Zones are a map: in about 24,000 past cases such levels did no better than similar coins.</p>
+<p class="foot">Information only, not buy/sell advice. Zones are a map: in about 105,000 past trades at such levels the average was a loss of about $2 on a $1,000 position.</p>
 </main></section>
 <section id="tLive" hidden><header class="band"><div class="wrap"><div class="r"><h1>Live scan</h1><small id="scT">starting…</small></div></div></header><main class="wrap">
 <p class="say2" id="puS">Looking at the whole market…</p>
@@ -111,7 +114,11 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <div class="seg" style="margin-top:18px"><button id="scOn" type="button"></button><button id="toAl" type="button">See the alerts</button></div>
 <p class="foot">Facts, not buy/sell advice. Pausing the scan also stops the market alerts.</p></main></section>
 <section id="tAlerts" hidden><header class="band"><div class="wrap"><div class="r"><h1>Alerts</h1><small id="alT"></small></div></div></header><main class="wrap">
+<h2>My paper cards</h2><p class="dim" id="paN" style="margin:0"></p><div id="paL"></div>
+<h2>Close to a level now</h2><p class="dim" id="nlN" style="margin:0"></p><ul class="list" id="nlL"></ul>
+<h2>Signal cards</h2><p class="dim" id="sgN" style="margin:0"></p><div id="sgL"></div>
 <h2>My coins</h2><p class="dim" id="mcN" style="margin:0"></p><ul class="list" id="mcL"></ul>
+<h2>Patterns on my coins</h2><p class="dim" id="ptN" style="margin:0"></p><ul class="list" id="ptL"></ul>
 <h2>Other coins</h2><div class="seg" id="alS" role="group" aria-label="Which market alerts"><button data-k="jump">Fast moves</button><button data-k="vol">Volume</button><button data-k="thin">Thin coins</button></div><p class="dim" id="inN" style="margin:0"></p><ul class="list" id="inbox"></ul>
 <div class="seg" style="margin-top:12px"><button id="scX" type="button">Clear both lists</button></div>
 <h2>Banner at the top</h2><div class="seg" id="alB" role="group" aria-label="Banner for"><button data-b="mine">My coins</button><button data-b="all">All coins</button><button data-b="off">Off</button></div>
@@ -119,6 +126,7 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <h2>Did the market alerts work?</h2><p class="dim" id="rcN" style="margin:0 0 6px"></p>
 <table><thead><tr><th>After</th><th>Fast move went on</th><th>Average</th><th>Quiet price moved 2%</th></tr></thead><tbody id="rcT"></tbody></table><p class="dim" id="rcW" style="margin:6px 0 0"></p><p class="dim" id="rcS" style="margin:6px 0 0"></p><p class="dim" style="margin:6px 0 0">Alerts from the hour before you opened the page are counted apart: their rule is softer, and their time depends on when you open the page.</p>
 <div class="seg" style="margin-top:10px"><button id="rcC" type="button">Copy the whole record</button></div>
+<details><summary>What we tested so far</summary><p class="dim">Dollars per trade with $100 x 10 (a $1,000 position), costs included, on months the rule had never seen.</p><table id="sbT"><thead><tr><th>Idea</th><th>Trades</th><th>Result</th></tr></thead><tbody><tr><td>Order at every support and resistance</td><td>105,638</td><td class="dn">−$2.21</td></tr><tr><td>The same, only with Bitcoin and the coin on our side</td><td>9,698</td><td class="dn">−$1.65</td></tr><tr><td>... long at support</td><td>4,530</td><td class="dn">−$5.40</td></tr><tr><td>... short at resistance</td><td>5,168</td><td>+$1.63, can be luck</td></tr><tr><td>Quiet coin breaks down, short</td><td>13,176</td><td>no better than similar coins</td></tr><tr><td>Breakouts, retests, pullbacks</td><td>practice only</td><td>nothing worth an exam</td></tr><tr><td>Short after the first trade on Upbit</td><td>44 coins</td><td class="up">passed, on paper now</td></tr><tr><td>Short on the last day before Upbit closes a coin</td><td>14 coins</td><td class="up">passed, but fragile</td></tr><tr><td>Candle patterns</td><td>counting</td><td>answer on 1 March</td></tr><tr><td>Your own eye</td><td>your cards</td><td>needs 100 cards</td></tr></tbody></table></details>
 <p class="foot">Facts, not buy/sell advice. In our test on two years of data, alerts like these were a coin toss at every speed: the price went on as often as it came back.</p></main></section>
 <section id="tCoins" hidden><header class="band"><div class="wrap"><h1>My coins</h1><small>Saved on this phone only, up to 20</small></div></header><main class="wrap">
 <form id="add"><input id="sym" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coin, e.g. SOL" aria-label="Coin to add"><button class="btn">Add</button><button class="btn" type="button" id="edit">Edit</button></form><div id="msg" role="status"></div>
@@ -132,15 +140,17 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <small class="dim">Order</small><div class="seg" id="smBy" role="group" aria-label="Order"><button data-b="vol">Most volume</button><button data-b="cap">Smallest cap</button><button data-b="turn">Volume ÷ cap</button></div>
 <small id="smT" class="dim">loading…</small><ul class="list" id="small"></ul>
 <details id="smU" hidden><summary id="smUs"></summary><p class="dim" id="smUl"></p></details>
-<details id="how"><summary>How to read this page</summary><p class="dim">Version 9.6, 27 December 2026</p>
+<details id="how"><summary>How to read this page</summary><p class="dim" id="verF">Version 9.9, 28 December 2026</p>
 <p><b>Small coins</b> (Market page). Every coin on Bitget futures up to the market cap you choose ($2M to $50M), with at least the 24-hour Bitget volume you choose, ordered by volume, by the smallest cap, or by volume ÷ cap. Market caps come from CoinGecko (looked up only while this page is open: the first time takes 2-4 minutes, because CoinGecko answers a few calls a minute; then they are kept on this phone for 6 hours); a coin counts only if CoinGecko's price fits Bitget's. Coins without a market cap at CoinGecko are named below the list. A list to look at, not a signal.</p>
 <p><b>Live scan.</b> While this page is open, it looks at every coin on Bitget futures once a minute (about 460 coins, tokenized stocks left out). A coin that stands out is checked with its own 1-minute candles: is this unusual for <i>this</i> coin? Then the page asks Gate whether the same move happened there.</p>
 <p><b>Three kinds of alerts.</b> Only coins that trade $200K or more a day on Bitget futures. Under $500K a coin is marked "thin": one small order can move it, so more of these alerts will be false. They have their own lines in the record. A fast move: 2.5% in 5 minutes or 4% in 15 minutes, and at least 5 times what the coin usually does. Volume: 5 times the usual while the price is quiet. Open interest: 4% more or less in 15 minutes while the price is flat.</p>
-<p><b>Alerts for my coins.</b> Once an hour the page looks at the closed 1-hour candle of every coin on your list, and on opening at the last 24 hours. "Held support": the price came down from at least 3% higher, touched the zone and the hour did not close below it. "Fell below support" and "Broke above resistance": the first hour that closed beyond the zone. "Turned down at resistance": the mirror of held. Only zones with two or more turns count, as they were known at the start of that day (00:00 UTC). A zone rests 24 hours after its alert. A help, not a signal: in 24,000 past cases such levels did no better than similar coins.</p>
+<p><b>Alerts for my coins.</b> Once an hour the page looks at the closed 1-hour candle of every coin on your list, and on opening at the last 24 hours. "Held support": the price came down from at least 3% higher, touched the zone and the hour did not close below it. "Fell below support" and "Broke above resistance": the first hour that closed beyond the zone. "Turned down at resistance": the mirror of held. Only zones with two or more turns count, as they were known at the start of that day (00:00 UTC). A zone rests 24 hours after its alert. A help, not a signal: in about 105,000 past trades at such levels the average was a small loss.</p>
 <p><b>Alerts for other coins.</b> Every alert stays on the list for 24 hours with its time and price, so you see what happened since. "Went on" = another half of the first move, at least 1%. "Turned back" = half of the first move is gone. When you open the page, it also looks at the last hour of all coins that trade $200K or more a day. It cannot see anything else that happened while it was closed.</p>
 <p><b>Did the market alerts work?</b> Every market alert is kept on this phone for 90 days, also when you clear the lists. The page looks up the price 1, 4 and 24 hours later, even if it was closed at that time. "Went on" means the price was further in the direction of the first move. Deleting the website data in Safari deletes the record, so copy it now and then.</p>
+<p><b>Paper cards.</b> Choose a level under the chart, long at support or short at resistance, with your stop and target. The page writes the card down before the price arrives (0.3% to 10% away) and judges it by itself with $100 x 10: the order waits 24 hours, counts as filled only when the price trades a little through it, and the trade ends at the stop, at the target or after 72 hours. When one candle touches stop and target, the stop counts. Judging starts with the next 15-minute candle, costs are $1.40. For every card the page also judges 20 made-up cards on the same coin at the same time, a bit nearer or farther away: only if you beat them for 100 cards, your eye is better than chance. Cards stay on this phone; deleting the website data in Safari deletes them, so copy them now and then. No money is involved.</p>
+<p><b>Close to a level now.</b> Every coin on Bitget futures over $200K a day that stands within 1% of a support or resistance with two or more turns. "Falling hard" = 10% or more in 24 hours. It is a list of places to look. In our tests an order at every such level lost money.</p>
 <p><b>Support and resistance.</b> One map per coin, the same on every timeframe. S1 is the nearest support, R1 the nearest resistance. A solid line with a band means the price turned there two or more times. On a close view (1m, 15m) a wide zone would colour the whole chart, so only its edge is coloured and a word says where it ends. A dashed line is a single high or low that no 4-hour candle has closed beyond since. More turns do not make a level stronger.</p>
-<p><b>Freshness.</b> The map is worked out again each time a 4-hour candle closes. When the price goes through a support, the line becomes resistance; levels the price keeps crossing disappear.</p>
+<p><b>Freshness.</b> The map is worked out again each time a 4-hour candle closes. When the price goes through a support, the line becomes resistance; levels the price keeps crossing disappear. "Was support, broke in the last 24 h" tells you that a line has just changed sides. At the lowest price of all the years we can see, there is no support below, and the page says so. Labels that would cover each other are left out: all levels are in the list below the chart.</p>
 <p><b>All exchanges together.</b> Futures volume and open interest of nine big exchanges: Binance, Bybit, OKX, Bitget, Gate, MEXC, Hyperliquid, BingX and KuCoin. From CoinGecko, refreshed every 10 minutes. Smaller exchanges are left out on purpose: some report volumes that are hard to believe. Exchanges report their own numbers.</p>
 <p><b>Open interest against market cap.</b> How big the open futures positions are compared with the value of the coin. A high number means a lot of borrowed money on a small coin: moves can be violent, up or down.</p>
 <p><b>Orders waiting on the way.</b> The money in Bitget's order book between the price and S1 or R1. A small amount means an ordinary order can push the price there. It does not say which way it will go.</p>
@@ -148,7 +158,9 @@ nav.tabs button{font-size:clamp(13px,3.6vw,15px);padding:0 2px;position:relative
 <p><b>Order map (Orders: Spot, Futures, Both).</b> The violet bars beside the candles show how much money waits at each price, added up over the exchanges that answer. Longer and darker means more. The list shows the three biggest places above and below the price (0.3% wide). "At S1" means the place lies on a support of our map. A round price like 800 attracts orders by itself.</p>
 <p><b>Growing, shrinking, moves with the price.</b> The page compares its own looks, every 30 seconds, only while it is open. If orders disappear at a price that was never reached, they were pulled. If the price was there, nobody can tell from outside whether they were filled or pulled.</p>
 <p><b>What the map cannot see.</b> Every exchange shows only a part of its book, hidden orders are never shown, and some exchanges do not answer a web page. Missing data are named, never counted as zero. MEXC is not added: on 25 December its shown orders were 2.4 times a whole day of its own trading.</p>
-<p><b>Data use.</b> The live scan needs about 8 MB an hour. You can pause it on its page. The order map loads about 10 to 30 MB an hour while it is open, "Volume" about 0.3 MB per coin every 5 minutes. "Levels" needs very little.</p>
+<p><b>Data use.</b> The live scan needs about 8 MB an hour. You can pause it on its page. The order map loads about 10 to 30 MB an hour while it is open, "Volume" about 0.3 MB per coin every 5 minutes. "Levels" needs about 4 MB every 4 hours for all coins.</p>
+<p><b>Signal cards.</b> A card appears only when the reason behind it has passed an exam on months we had never looked at. Two reasons so far: a coin starts trading on Upbit, the big Korean exchange, and Upbit closes a coin. The page asks Upbit for its list of coins every ten minutes while it is open. Every card has fixed rules: when in, when out, and a stop that counts only at the end of an hour. "On paper" means nobody uses money: we first count how the cards do. Results are after 0.3% costs, before funding fees. A card is not advice, and futures may not be allowed for private customers in your country.</p>
+<p><b>Patterns.</b> The page looks for 14 patterns from the trading books on closed 4-hour and daily candles: hammer, engulfing, piercing line, dark cloud, morning and evening star, three soldiers, three crows, shooting star, double top and bottom, head and shoulders and its mirror. They are marked with small squares on the 4H and 1D charts, the newest one with its name (1, 2, 3 = the tops or bottoms of a bigger pattern), and listed for your coins under Alerts. "Books: up" is what the books say, not what will happen. A study of 68 candle patterns on 23 big coins found them of little use. We count every one of them until 1 March and then say which ones were right.</p>
 <p><b>1W, the weekly chart.</b> For the big picture: where the price stood over months and years, up to about seven years back (a new coin has only a few candles). It shows only the nearest support and resistance, the same as on the other charts; all of them are in the list below the chart. If a coin was not traded for three weeks or more, the chart starts after that pause. It is not a signal: we tested on 234 weeks and 100 coins whether coins high above their 20-week average do better the next week. It did not show more than the daily chart.</p>
 <p><b>Candles.</b> Touch and hold a candle to see its numbers. "This candle" and "24h" cover different times, so they can point in different directions.</p>
 <p><b>Open interest</b> is the number of coins in open futures positions. Price up with open interest down means positions were closed during the rise. It does not say what comes next.</p>
@@ -460,6 +472,108 @@ if(typeof module!=='undefined')module.exports=ALERT;
 
 </script>
 <script>
+// Candle and chart patterns on the 4H and the daily chart (version 9.7, 27 Dec 2026): what the trading books draw, found by fixed rules.
+// Names, not signals: whether the books are right about coins is being counted and is not known yet. Closed candles only: [t, o, h, l, c, v].
+const PAT={
+  NAME:{hammer:['Hammer',1],bull_engulfing:['Bullish engulfing',1],piercing:['Piercing line',1],morning_star:['Morning star',1],three_white_soldiers:['Three white soldiers',1],shooting_star:['Shooting star',-1],bear_engulfing:['Bearish engulfing',-1],
+    dark_cloud:['Dark cloud cover',-1],evening_star:['Evening star',-1],three_black_crows:['Three black crows',-1],doji:['Doji',0],double_top:['Double top',-1],double_bottom:['Double bottom',1],head_shoulders:['Head and shoulders',-1],inv_head_shoulders:['Inverse head and shoulders',1]},
+  atr(c,e){if(e<15||e>c.length)return 0;let s=0;for(let i=e-14;i<e;i++)s+=Math.max(c[i][2]-c[i][3],Math.abs(c[i][2]-c[i-1][4]),Math.abs(c[i][3]-c[i-1][4]));return s/14},
+  trend(c,s,A){if(s<6||!A)return 0;const d=c[s-1][4]-c[s-6][4];return d<=-A?-1:d>=A?1:0},                                     // the move of the five candles before
+  candle(c){                                     // patterns of one to three candles that end at the last one
+    const n=c.length-1,o=[];if(n<17)return o;const k=c[n],p=c[n-1],B=x=>Math.abs(x[4]-x[1]),R=x=>x[2]-x[3],b=B(k),r=R(k),us=k[2]-Math.max(k[1],k[4]),ls=Math.min(k[1],k[4])-k[3];
+    let A=PAT.atr(c,n),t;if(A&&r>0&&r>=.5*A){t=PAT.trend(c,n,A);if(b<=.1*r)o.push('doji');if(t===-1&&b<=.35*r&&ls>=2*b&&us<=.1*r)o.push('hammer');if(t===1&&b<=.35*r&&us>=2*b&&ls<=.1*r)o.push('shooting_star')}
+    A=PAT.atr(c,n-1);if(A){t=PAT.trend(c,n-1,A);const q=B(p),m=(p[1]+p[4])/2;
+      if(t===-1&&p[4]<p[1]&&k[4]>k[1]){if(k[1]<=p[4]*1.001&&k[4]>=p[1]&&b>q&&b>=.5*A)o.push('bull_engulfing');if(q>=.6*A&&k[1]<=p[4]*1.001&&m<k[4]&&k[4]<p[1])o.push('piercing')}
+      if(t===1&&p[4]>p[1]&&k[4]<k[1]){if(k[1]>=p[4]*.999&&k[4]<=p[1]&&b>q&&b>=.5*A)o.push('bear_engulfing');if(q>=.6*A&&k[1]>=p[4]*.999&&p[1]<k[4]&&k[4]<m)o.push('dark_cloud')}}
+    A=PAT.atr(c,n-2);if(A){t=PAT.trend(c,n-2,A);const T=c.slice(n-2),[x,y,z]=T,q=B(x),m=(x[1]+x[4])/2;
+      if(t===-1&&x[4]<x[1]&&q>=.6*A&&B(y)<=.3*q&&z[4]>z[1]&&z[4]>m)o.push('morning_star');if(t===1&&x[4]>x[1]&&q>=.6*A&&B(y)<=.3*q&&z[4]<z[1]&&z[4]<m)o.push('evening_star');
+      if(T.every(v=>B(v)>=.5*R(v)&&B(v)>=.5*A)){if(T.every(v=>v[4]>v[1])&&[1,2].every(i=>T[i][4]>T[i-1][4]&&T[i-1][1]<=T[i][1]&&T[i][1]<=T[i-1][4]*1.001))o.push('three_white_soldiers');
+        if(T.every(v=>v[4]<v[1])&&[1,2].every(i=>T[i][4]<T[i-1][4]&&T[i-1][4]*.999<=T[i][1]&&T[i][1]<=T[i-1][1]))o.push('three_black_crows')}}
+    return o},
+  pivots(c,n){                                   // turning highs and lows; the three candles after them are closed
+    const H=[],L=[];for(let i=Math.max(3,n-90);i<=n-3;i++){const a=c.slice(i-3,i),z=c.slice(i+1,i+4),M=(q,k)=>Math.max(...q.map(x=>x[k])),m=(q,k)=>Math.min(...q.map(x=>x[k]));
+      if(c[i][2]>M(a,2)&&c[i][2]>=M(z,2))H.push(i);if(c[i][3]<m(a,3)&&c[i][3]<=m(z,3))L.push(i)}return[H,L]},
+  chart(c){                                      // double top / bottom, head and shoulders, completed by the close of the last candle -> [[name, [candle numbers of the tops]]]. For the "bottom" twins the picture is turned upside down
+    const n=c.length-1,o=[];if(n<30)return o;const P=PAT.pivots(c,n),px=c[n][4];
+    for(const[u,V,two,three]of[[1,P[0],'double_top','head_shoulders'],[-1,P[1],'double_bottom','inv_head_shoulders']]){
+      const top=i=>u*c[i][u>0?2:3],low=i=>u*c[i][u>0?3:2],cl=i=>u*c[i][4],hi=(a,b)=>{let m=-Infinity;for(let i=a;i<=b;i++)m=Math.max(m,top(i));return m},at=(a,b)=>{let k=a;for(let i=a;i<=b;i++)if(low(i)<low(k))k=i;return k},all=(a,b,f)=>{for(let i=a;i<b;i++)if(!f(i))return false;return true};
+      if(V.length>1){const[i,j]=V.slice(-2),A=PAT.atr(c,i);if(A&&j-i>=5&&j-i<=40&&n-j<=20&&n>j){const T=Math.max(.01*px,.5*A),neck=low(at(i+1,j-1));
+        if(Math.abs(top(i)-top(j))<=T&&Math.min(top(i),top(j))-neck>=Math.max(.03*px,2*A)&&hi(j+1,n)<=Math.max(top(i),top(j))+T&&cl(n)<neck&&all(j,n,k=>cl(k)>=neck))o.push([two,[i,j]])}}
+      if(V.length>2){const[l,h,r]=V.slice(-3),A=PAT.atr(c,l);if(A&&r-l<=60&&n-r<=20&&n>r&&h-l>=2&&r-h>=2){const T=Math.max(.01*px,.5*A),a=at(l+1,h-1),b=at(h+1,r-1),ta=low(a),tb=low(b),neck=i=>ta+(tb-ta)*(i-a)/(b-a);
+        if(top(h)>=Math.max(top(l),top(r))+T&&Math.abs(top(l)-top(r))<=2*T&&Math.min(top(l),top(r))-Math.max(ta,tb)>=T&&hi(r+1,n)<=top(h)&&cl(n)<neck(n)&&all(r,n,k=>cl(k)>=neck(k)))o.push([three,[l,h,r]])}}}
+    return o},
+  detect:c=>[...PAT.candle(c),...PAT.chart(c).map(x=>x[0])],
+  last(c,back,dur){                              // every pattern of the last `back` closed candles, the same one at most once in 72 hours -> [{w, t: close time, p: price, at: times of the tops}]
+    const o=[],seen={};for(let e=Math.max(31,c.length-back);e<=c.length;e++){const q=c.slice(Math.max(0,e-140),e),t=q.at(-1)[0]+dur,tops=Object.fromEntries(PAT.chart(q));
+      for(const w of[...PAT.candle(q),...Object.keys(tops)])if(w!=='doji'&&!(t-seen[w]<259200)){seen[w]=t;o.push({w,t,p:q.at(-1)[4],at:(tops[w]||[]).map(i=>q[i][0])})}}
+    return o}
+};
+if(typeof module!=='undefined')module.exports=PAT;
+
+</script>
+<script>
+// Paper cards (version 9.9, 28 Dec 2026): a level chosen by eye, frozen before the price arrives, judged by fixed rules. No money.
+// A card = {id, s, side: 1 long | -1 short, e: limit, sl, tp: shares, p: price then, t: time}. $100 x 10 = a position of $1,000.
+// Rules, the same as in our exams: the order waits 24 hours; it counts as filled only when the price trades 0.05% through it;
+// in the candle of the fill only the stop can count; later the stop comes first when one candle touches both; a jump over the stop is paid; out after 72 hours; $1.40 costs.
+const PAPER={
+  SIZE:1000,COST:1.4,WAIT:86400,HOLD:259200,THRU:.0005,MIN:.003,MAX:.10,MADE:20,
+  END:{TARGET:1,STOP:1,TIME:1,EXPIRED:1,CANCEL:1,NODATA:1},
+  away:(side,p,e)=>side>0?1-e/p:e/p-1,                                   // how far the price still has to go to the order; below 0 = it is already there
+  bad(k){const d=PAPER.away(k.side,k.p,k.e);return !(k.e>0)?'Please type a price.':d<PAPER.MIN?'The price is already at this level. A card must be saved before the price arrives (at least 0.3% away).':d>PAPER.MAX?'This level is more than 10% away. Choose one that is nearer.':''},
+  needed:(sl,tp)=>(PAPER.SIZE*sl+PAPER.COST)/(PAPER.SIZE*(sl+tp)),       // share of winners that pays for the losers
+  usd:(k,q)=>PAPER.SIZE*k.side*(q/k.e-1)-PAPER.COST,
+  judge(k,c,step,now){                                                   // c = candles [t,o,h,l,c,...] oldest first, the running one included
+    const up=k.side>0,stop=k.e*(1-k.side*k.sl),goal=k.e*(1+k.side*k.tp),L=c.filter(r=>r[0]>=k.t);let f=null,last=0;
+    if(c.length&&c[0][0]>k.t+step||!c.length)return{w:'NODATA'};
+    for(const r of L){
+      if(f===null){
+        if(r[0]>=k.t+PAPER.WAIT)return{w:'EXPIRED',at:k.t+PAPER.WAIT,usd:0};
+        if(up?r[3]<k.e*(1-PAPER.THRU):r[2]>k.e*(1+PAPER.THRU)){f=r[0];last=r[4];if(up?r[3]<=stop:r[2]>=stop)return{w:'STOP',f,at:r[0]+step,q:stop,usd:PAPER.usd(k,stop)};continue}
+      }else{
+        if(r[0]>=f+PAPER.HOLD)return{w:'TIME',f,at:f+PAPER.HOLD,q:last,usd:PAPER.usd(k,last)};
+        if(up?r[3]<=stop:r[2]>=stop){const q=up?Math.min(stop,r[1]):Math.max(stop,r[1]);return{w:'STOP',f,at:r[0]+step,q,usd:PAPER.usd(k,q)}}
+        if(up?r[2]>goal:r[3]<goal)return{w:'TARGET',f,at:r[0]+step,q:goal,usd:PAPER.usd(k,goal)};
+        last=r[4];
+      }}
+    if(f===null)return now>=k.t+PAPER.WAIT+step?{w:'EXPIRED',at:k.t+PAPER.WAIT,usd:0}:{w:'WAIT'};
+    return now>=f+PAPER.HOLD+step?{w:'TIME',f,at:f+PAPER.HOLD,q:last,usd:PAPER.usd(k,last)}:{w:'OPEN',f,q:last,usd:PAPER.usd(k,last)};
+  },
+  rng(n){let a=n>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},
+  made(k){const g=PAPER.rng(k.t%1e9),d=PAPER.away(k.side,k.p,k.e);return Array.from({length:PAPER.MADE},()=>{const x=g(),m=x<.5?.6+.5*x:1.15+.7*(x-.5);return{...k,e:k.p*(1-k.side*d*m)}})},     // the same card at 0.60-0.85 or 1.15-1.50 times the distance
+  luck(k,c,step,now){const R=PAPER.made(k).map(x=>PAPER.judge(x,c,step,now));return R.every(r=>PAPER.END[r.w])?R.reduce((a,r)=>a+(r.usd||0),0)/R.length:null},     // only when all of them are finished
+  score(K){                                                              // K = finished cards with r (result) and u (average of its made-up cards)
+    const D=K.filter(k=>k.r&&['TARGET','STOP','TIME','EXPIRED'].includes(k.r.w)),F=D.filter(k=>k.r.f!==undefined),U=D.filter(k=>Number.isFinite(k.u)),avg=(L,f)=>L.length?L.reduce((a,x)=>a+f(x),0)/L.length:null;
+    return{n:D.length,filled:F.length,won:F.filter(k=>k.r.usd>0).length,sum:D.reduce((a,k)=>a+k.r.usd,0),trade:avg(F,k=>k.r.usd),card:avg(U,k=>k.r.usd),luck:avg(U,k=>k.u),both:U.length}}
+};
+if(typeof module!=='undefined')module.exports=PAPER;
+
+</script>
+<script>
+// Signal cards (version 9.8, 27 Dec 2026): setups whose REASON passed a locked exam. On paper, not proven as a trade, no money. Everything is worked out on the phone from public prices.
+// U = first trade on Upbit: such coins fell more than similar coins in the next 72 hours. C = Upbit closes a coin: the last day before it.
+const SIG={
+  H:3600,COST:.003,START:Date.UTC(2026,11,28)/1000,
+  R:{U:{side:-1,stop:.15,name:'New on Upbit',why:'Upbit opened trading in this coin. In our exam (44 coins, the last 12 months) such coins fell 11 points more than similar coins in the 72 hours after it.',past:'As a trade it is not proven: on 62 older listings it won 6 of 10 and made +2% each after costs, which can still be luck.'},
+    C:{side:-1,stop:.20,name:'Upbit closes this coin',why:'Everybody who holds it there must sell it or move it before the closing time. In our exam (14 coins) a short in the last day made +11% on average.',past:'Fragile: one month made half of the result, and a coin can jump 20% or more in that day.'}},
+  CLOSING:[['CVC',Date.UTC(2027,0,18,6)/1000]],      // planned closures from Upbit's own notices, read on 27 Dec 2026. No card: WAVES (11 Jan), REI, AHT (18 Jan): no futures; INIT (25 Jan): not in the won market and its futures price is 30% off the spot price
+  KNOWN:new Set(`0G 1INCH 2Z A AAVE ADA AERO AGLD AHT AI AKT ALGO ALT ANIME ANKR API3 APT ARB ARDR ARK ARKM ARX ASTR ATH ATOM AUCTION AVAX AVNT AWE AXIS AXL AXS AZTEC B3 BABY BARD BAT BCH BEAM BERA BFC BIGTIME BIO BIRB BLEND BMT BNB BORA BOUNTY BREV BSB BSV BTC BTT CAP CARDS CARV CASHCAT CBK CC CELO CFG CFX CHIP CHZ CKB CLEAR COMP COW CP CRO CRV CT CTC CVC CYBER DATA DEEP DIA DKA DOGE DOOD DOS DOT DRV EDGE EGLD ELF ELSA ENA ENS ENSO ERA ESP ETC ETH ETHFI EUL EURC F FCT2 FF FIL FLOCK FLUID FOLD G GAME2 GAS GEOD GLM GMT GRT GRVT GTC HAEDAL HBAR HIVE HOLO HOME HP HUNT HYPE HYPER ICP ID IMX IN INJ IO IOST IOTA IOTX IQ IRYS JPYC JST JTO JUP KAIA KAITO KAT KAVA KERNEL KITE KMNO KNC LA LAYER LINEA LINK LIT LPT LSK MANA MASK MBL ME MED MEGA MEME2 MET2 META META2 MEW MINA MIRA MLK MMT MNT MOC MOCA MON MOODENG MORPHO MOVE MPLX MTL MVL NCT NEAR NEO NEWT NIL NMR NOT NXPC O ON ONDO ONG ONT OP OPEN OPG ORBS ORCA ORDER PENDLE PENGU PEPE PIEVERSE PLUME POD POKT POL POLYX PONS POWR PRL PROM PROS PROVE PUFFER PUMP PUNDIX PYTH PYUSD QKC QTUM QUID RAY RE RED RENDER RITUAL RLUSD RSR SAFE SAHARA SANC SAND SC SEI SENT SHIB SIGN SKR SKY SLX SNT SOL SOMI SONIC SOON SPK SPX STABLE STEEM STRAX STRK STX SUI SUN SUPER SYRUP T TAIKO TAO TFUEL THETA TIA TOKAMAK TOSHI TRAC TREE TRUMP TRUST TRX UNI UP2 USD1 USDC USDE USDG USDS USDT VANA VET VIRTUAL VTHO VVV W WAL WAVES WAXP WCT WET WIF WLD WLFI XAUT XCN XEC XLM XPL XRP XTZ YGG ZAMA ZBT ZETA ZK ZKC ZKP ZORA ZRO ZRX`.split(' ')),      // coins in Upbit's won market on 27 Dec 2026: everything else is new
+  STABLE:new Set(['USDT','USDC','USDS','USDE','USD1','USDG','OUSD','FDUSD','PYUSD','RLUSD','EURC','DAI','TUSD','JPYC']),
+  upbit(first){const e=Math.floor(first/3600)*3600+7200;return{r:'U',t:e,end:e+72*3600,known:first}},      // the first hourly close at least 60 minutes after the hour of the first trade began
+  closing(t){return{r:'C',t:t-86400,end:t-3600,known:t}},
+  fresh(all){return all.filter(m=>/^KRW-[A-Z0-9]+$/.test(m)).map(m=>m.slice(4)).filter(s=>!SIG.KNOWN.has(s)&&!SIG.STABLE.has(s))},
+  state(k,c,now){                                // k = card, c = closed 1-hour candles [t, o, h, l, c, v] -> what happened so far. Only closing prices count
+    const R=SIG.R[k.r],at=t=>c.find(x=>x[0]+3600===t);if(now<k.t+20)return{w:'WAIT'};
+    const e=at(k.t);if(!e)return{w:'NOPRICE'};const p=e[4],stop=p*(1-R.side*R.stop),o={p,stop};
+    for(const x of c){const t=x[0]+3600;if(t<=k.t||t>k.end)continue;if(R.side*(x[4]-stop)<=0)return{...o,w:'STOP',q:x[4],at:t,res:R.side*(x[4]/p-1)-SIG.COST}}
+    const z=at(k.end);if(z)return{...o,w:'DONE',q:z[4],at:k.end,res:R.side*(z[4]/p-1)-SIG.COST};
+    if(now>k.end+7200)return{...o,w:'NOPRICE'};
+    const l=c.filter(x=>x[0]+3600>=k.t).at(-1);return{...o,w:'OPEN',q:l[4],at:l[0]+3600,res:R.side*(l[4]/p-1)}}
+};
+if(typeof module!=='undefined')module.exports=SIG;
+
+</script>
+<script>
 // Small coins (version 9.4, 27 Dec 2026): every coin on Bitget futures, filtered by market cap (CoinGecko) and volume.
 // A list to look at, not a signal: small coins move a lot, and one big order can move them.
 const SMALL={
@@ -484,7 +598,7 @@ if(typeof module!=='undefined')module.exports=SMALL;
 {
 const $=id=>document.getElementById(id),LC=window.LightweightCharts;
 const MAP=['4H','1D'];                      // support and resistance come from these candles only: one map, the same on every timeframe
-const TF={'1m':{b:'1m',g:'1m',s:60,n:720},'15m':{b:'15m',g:'15m',s:900,n:672},'1H':{b:'1H',g:'1h',s:3600,n:720},'4H':{b:'4H',g:'4h',s:14400,n:540},'1D':{b:'1Dutc',g:'1d',s:86400,n:360},'1W':{b:'1Wutc',g:'1w',s:604800,n:400}};
+const TF={'1m':{b:'1m',g:'1m',s:60,n:720},'15m':{b:'15m',g:'15m',s:900,n:672},'1H':{b:'1H',g:'1h',s:3600,n:720},'4H':{b:'4H',g:'4h',s:14400,n:540},'1D':{b:'1Dutc',g:'1d',s:86400,n:999},'1W':{b:'1Wutc',g:'1w',s:604800,n:400}};
 const VIEW={'1m':120,'15m':140,'1H':130,'4H':110,'1D':110,'1W':110},DEF=['BTC','ETH'],B2='https://api.bitget.com/api/v2/mix/market/',GT='https://api.gateio.ws/api/v4/futures/usdt/';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let mapV=store.get('view','L'),win=store.get('win',5),coins=store.get('coins',DEF),coin=0,guest='',tf=store.get('tf','4H'),tab='Chart',mine=store.get('mine',{}),chart,cs,vs,lines=[],bands=[],bkey='',run=0,lastOk=0,failed='',editing=false;
@@ -533,21 +647,21 @@ function facts(){
   if(!p){for(const i of['price','chg'])$(i).textContent=i==='price'?'–':'';$('zones').innerHTML='';return}
   const d=prec(p);$('price').textContent='$'+fmt(p,d);$('chg').textContent=fin(x?.ch)?pc(x.o24?p/x.o24-1:x.ch,2)+' 24h':'';
   $('mc').textContent=caps[s]?usd(caps[s].mc):capNo[s]?'n/a':'…';{const w=world(s);$('vol').textContent=w?usd(w.v):x?usd(x.v)+' Bitget':'…'}
-  const L=view(s,p),f=[],m0=mapOf(s),why=z=>z.k==='zone'?`${z.n} turns, last ${day(z.t)}`:`${z.k} of ${day(z.t)}`;
+  const L=view(s,p),f=[],m0=mapOf(s),hh=m0?closed(cache[s+'4H'].c,'4H').slice(-7):[],flip=z=>z.side==='R'&&hh.some(r=>r[4]>z.hi)?', was support, broke in the last 24 h':z.side==='S'&&hh.some(r=>r[4]<z.lo)?', was resistance, broke in the last 24 h':'',yr=t=>Date.now()/1000-t>3e7?' '+new Date(t*1000).getFullYear():'',why=z=>(z.k==='zone'?`${z.n} turns, last ${day(z.t)}${yr(z.t)}`:`${z.k} of ${day(z.t)}${yr(z.t)}`)+flip(z);
   const row=(n,v,q,w,c)=>`<div class="lv ${c}"><b>${n}</b><b>$${v}</b><span>${q}</span><span class="dim">${w}</span></div>`,side=k=>L.filter(z=>z.side===k).slice(0,3);
   if(!m0)f.push('<div class="dim">Working out support and resistance…</div>');
   else{
     const R=side('R'),S=side('S'),I=L.find(z=>z.side==='IN');
-    const young=closed(cache[s+'4H'].c,'4H').length<30,hc=cache[s+'4H'].c,mx=Math.max(...hc.map(r=>r[2])),mn=Math.min(...hc.map(r=>r[3]));
+    const young=closed(cache[s+'4H'].c,'4H').length<30,hc=[...cache[s+'4H'].c,...(cache[s+'1D']?.c||[])],mx=Math.max(...hc.map(r=>r[2])),mn=Math.min(...hc.map(r=>r[3])),t0=Math.min(...hc.map(r=>r[0])),long=`${day(t0)} ${new Date(t0*1000).getFullYear()}`;
     if(young)f.push('<div class="dim">Too new: not enough history for levels yet</div>');
-    else if(!R.length)f.push(mx>p*1.002?row('High',fmt(mx,d),pc(mx/p-1),'highest price, not confirmed yet','dim'):'<div class="dim">At its highest price of the last 3 months</div>');
+    else if(!R.length)f.push(mx>p*1.002?row('High',fmt(mx,d),pc(mx/p-1),'highest price since '+long,'dim'):`<div class="dim">At its highest price since ${long}: no resistance above</div>`);
     for(const z of R.reverse())f.push(row(z.name,fmt(z.lo,d),pc(z.lo/p-1),why(z),'r2'));
     f.push(row('Now',fmt(p,d),'',I?`inside a zone, ${fmt(I.lo,d)}–${fmt(I.hi,d)}`:'','now'));
     for(const z of S)f.push(row(z.name,fmt(z.hi,d),pc(z.hi/p-1),why(z),'s'));
-    if(!S.length&&!young)f.push(mn<p*.998?row('Low',fmt(mn,d),pc(mn/p-1),'lowest price, not confirmed yet','dim'):'<div class="dim">At its lowest price of the last 3 months</div>');
+    if(!S.length&&!young)f.push(mn<p*.998?row('Low',fmt(mn,d),pc(mn/p-1),'lowest price since '+long+': no other support','dim'):`<div class="warn">At its lowest price since ${long}: no support below</div>`);
     f.push(`<div class="dim">The same on every timeframe. From 4-hour candles, worked out at ${hm(m0.at)}</div>`)}
   if(o&&tf==='1m'&&o.c.length>=200){const q=o.c.filter(r=>!r[5]).length/o.c.length;if(q>=.2)f.push(`<div class="warn">Thin: no trades in ${Math.round(q*100)}% of the minutes</div>`)}
-  $('zones').innerHTML=f.join('');const m=mine[s];$('mineT').textContent=m?`My line $${fmt(m,prec(m))} is ${pc(m/p-1)} from the price now. Saved on this phone only.`:'A line you choose, saved on this phone only.';
+  $('zones').innerHTML=f.join('');const m=mine[s];$('mineT').textContent=m?`My line $${fmt(m,prec(m))} is ${pc(m/p-1)} from the price now. Saved on this phone only.`:'A line you choose, saved on this phone only.';pcDraw();
 }
 const cost=k=>k===null?'not enough buyers':Math.abs(k*100)<.01?'under 0.01%':'about '+Math.abs(k*100).toFixed(2)+'%';
 function sellCost(b,q){let left=q/b.mid,g=0;for(const[p,n]of b.bids){const k=Math.min(left,n);g+=k*p;left-=k;if(left<=1e-12)return g/(q/b.mid)/b.mid-1}return null}
@@ -591,14 +705,20 @@ const bar=r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}),vbar=(r,P)=>(
 function drawZones(){
   const o=cur();if(!o)return;const P=pal(),p=o.c.at(-1)[4],L=view(sel(),p);lines.forEach(l=>cs.removePriceLine(l));lines=[];bands=[];
   bkey=key(L)+mapV;for(const z of tf==='1W'?L.filter(z=>['S1','R1','In'].includes(z.name)):L){const zone=z.k==='zone';if(zone)bands.push({lo:z.lo,hi:z.hi,c:P[z.side],k:z.side,d:prec(p)});
-    lines.push(cs.createPriceLine({price:z.side==='R'?z.lo:z.hi,color:P[z.side],lineWidth:zone?2:1,lineStyle:zone?LC.LineStyle.Solid:LC.LineStyle.Dashed,axisLabelVisible:true,title:mapV==='L'?z.name:''}))}
+    lines.push(cs.createPriceLine({price:z.side==='R'?z.lo:z.hi,color:P[z.side],lineWidth:zone?2:1,lineStyle:zone?LC.LineStyle.Solid:LC.LineStyle.Dashed,axisLabelVisible:true,title:mapV==='L'?z.name:''}));lines.at(-1).pr=/1|I/.test(z.name)?2:+z.name[1]+1}
+  for(const k of papLive(sel()))for(const[n,x,c]of[['Limit',k.e,P.ink],['Stop',stopOf(k),P.R],['Target',goalOf(k),P.S]]){const l=cs.createPriceLine({price:x,color:c,lineWidth:2,lineStyle:LC.LineStyle.Dotted,axisLabelVisible:true,title:n});l.pr=1;lines.push(l)}
   const m=mine[sel()];if(m)lines.push(cs.createPriceLine({price:m,color:P.ink,lineWidth:2,lineStyle:LC.LineStyle.Dotted,axisLabelVisible:true,title:'Mine'}));
-  $('bands').innerHTML=bands.map(()=>'<div><span></span></div>').join('');
+  tidyK='';$('bands').innerHTML=bands.map(()=>'<div><span></span></div>').join('');
+}
+let tidyK='';
+function tidy(){                            // labels that would cover each other: the more important one stays, so every label stands at its own line
+  const p=cur()?.c.at(-1)?.[4];if(!p||!lines.length)return;const Y=lines.map(l=>cs.priceToCoordinate(l.options().price)),k=Y.map(y=>y===null?'-':Math.round(y)).join()+Math.round(cs.priceToCoordinate(p));if(k===tidyK)return;tidyK=k;
+  const kept=[cs.priceToCoordinate(p)],own=lines.map((l,i)=>l.pr===1?Y[i]:null).filter(y=>y!==null);for(const i of lines.map((l,i)=>i).sort((a,b)=>(lines[a].pr||1)-(lines[b].pr||1))){const y=Y[i],v=y!==null&&((lines[i].pr||1)<2||lines[i].pr===2&&own.every(q=>Math.abs(q-y)>=8)||lines[i].pr>2&&kept.every(q=>q===null||Math.abs(q-y)>=19));if(v)kept.push(y);if(lines[i].options().axisLabelVisible!==v)lines[i].applyOptions({axisLabelVisible:v})}
 }
 function mark(){const r=cur()?.c.at(-1);if(r){$('chart').dataset.last=r[4];$('chart').dataset.t=r[0]}}
 function draw(){
   const o=cur(),P=pal(),d=prec(o.c.at(-1)[4]);
-  cs.applyOptions({upColor:P.up,downColor:P.dn,wickUpColor:P.up,wickDownColor:P.dn,borderVisible:false,priceFormat:{type:'price',precision:d,minMove:Math.pow(10,-d)}});
+  cs.applyOptions({upColor:P.up,downColor:P.dn,wickUpColor:P.up,wickDownColor:P.dn,borderVisible:false,priceFormat:{type:'custom',minMove:Math.pow(10,-d),formatter:x=>x<0?'':x.toFixed(d)}});
   chart.applyOptions({layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:P.mut},grid:{vertLines:{color:P.grid},horzLines:{color:P.grid}},timeScale:{timeVisible:TF[tf].s<86400,secondsVisible:false}});
   chart.priceScale('right').applyOptions({autoScale:true});   // a touch on the price numbers fixes the scale: free it, or BTC is empty after a cheap coin
   cs.setData(o.c.map(bar));vs.setData(o.c.map(r=>vbar(r,P)));drawZones();
@@ -814,8 +934,8 @@ async function contracts(){                 // tokenized stocks (Bitget's own ma
 async function hot(){
   if(hotBusy)return;hotBusy=true;
   try{
-    const Q=await contracts(),A=(await get(B2+'tickers?productType=USDT-FUTURES')).data.filter(x=>x.symbol.endsWith('USDT'))
-      .map(x=>({s:x.symbol.slice(0,-4),p:+x.lastPr,ch:+x.change24h,v:+x.usdtVolume})).filter(x=>x.p>0&&x.v>=1e6&&!Q.has(x.s)&&!['USDC','FDUSD','USDE'].includes(x.s)).sort((a,b)=>b.v-a.v);
+    const Q=await contracts(),A0=(await get(B2+'tickers?productType=USDT-FUTURES')).data.filter(x=>x.symbol.endsWith('USDT'))
+      .map(x=>({s:x.symbol.slice(0,-4),p:+x.lastPr,ch:+x.change24h,v:+x.usdtVolume})).filter(x=>x.p>0&&x.v>=2e5&&!Q.has(x.s)&&!SIG.STABLE.has(x.s)).sort((a,b)=>b.v-a.v),A=A0.filter(x=>x.v>=1e6);allA=A0;
     A.forEach(x=>hotP[x.s]=x.p);
     const end=Math.floor(Date.now()/144e5)*14400,T=A.slice(0,50);if(hs.end!==end)hs={end,m:{}};
     const todo=[...new Set([...coins,...T.map(x=>x.s)])].filter(s=>!hs.m[s]);
@@ -834,7 +954,7 @@ async function hot(){
       ...mv.filter(x=>x.ch>0).sort((a,b)=>b.ch-a.ch).slice(0,3).map(lab),...mv.filter(x=>x.ch<0).sort((a,b)=>a.ch-b.ch).slice(0,3).map(lab)].filter(x=>!seen.has(x.s)&&seen.add(x.s));
     hotAt=Date.now();$('hotT').textContent='updated '+hm(hotAt/1000)+(hotL.length?'':' · nothing stands out');hotDraw();list();capsFor([...coins,...hotL.map(h=>h.s)]);
   }catch{$('hotT').textContent=hotAt?'not updating since '+hm(hotAt/1000):'no data right now, trying again'}
-  hotBusy=false;hotD=1}
+  hotBusy=false;hotD=1;rest()}
 
 // ---- small coins (small.js, version 9.4): Bitget futures by market cap (CoinGecko) and volume, only while the Market page is open
 let sm=store.get('sm',{cap:5e6,vol:1e5,by:'vol'}),smL=[],smAt=0,smBusy=false;const smNo=store.get('smNo',{});
@@ -903,7 +1023,10 @@ function picksDraw(){
   el.innerHTML=L.map(q=>`<button class="card" data-s="${esc(q.s)}" aria-pressed="${q.s===sel()}"><b>${esc(q.s)}</b><span class="n ${cls(q.c)}">${pc(q.c)} <small>${q.l}</small></span><span>${caps[q.s]?'cap '+usd(caps[q.s].mc)+' · ':''}Bitget vol ${usd(q.v)}</span><span class="w">${q.w}${q.t?` <i>· ${q.t}</i>`:''}</span></button>`).join('')||'<span class="dim">Looking at the market…</span>';el.scrollLeft=x;whyDraw()}
 function whyDraw(){                         // the open coin: why is it on the list, and what happened since
   const s=sel(),e=evs.find(e=>e.s===s&&Date.now()/1000-e.t<SCAN.OLD),v=lev.find(e=>e.s===s&&Date.now()/1000-e.t<SCAN.OLD),h=hotL.find(h=>h.s===s),p=pNow(s);$('why').innerHTML=v&&p&&!(e?.t>v.t)?`<b>${ALERT.WORD[v.w][0]}</b>, zone $${fmt(v.lo,prec(v.p))}–${fmt(v.hi,prec(v.p))}, in the hour to ${hm(v.t)}, ${ago(v.t)}, at $${fmt(v.p,prec(v.p))}. Since then <b class="${cls(p/v.p-1)}">${pc(p/v.p-1)}</b>.`:e&&p?`<b>${said(e)}</b>${e.g===true?', on Gate too':e.g===false?', not seen on Gate':''}. ${SCAN.thin(e)?`<span class="warn">Thin coin: only ${usd(e.v)} a day on Bitget.</span> `:''}Seen at ${hm(e.t)}, ${ago(e.t)}, at $${fmt(e.p,prec(e.p))}. Since then <b class="${cls(p/e.p-1)}">${pc(p/e.p-1)}</b>.`:h?`On the list: ${h.t}.`:''}
-function marks(){const o=cur();if(!o||!cs)return;const t0=o.c[0][0],P=pal(),step=TF[tf].s;try{cs.setMarkers([...lev,...evs].filter(e=>e.s===sel()&&e.t>=t0).map(e=>{const V=e.k==='level',t=V?e.t-1:e.t;return{time:o.c.filter(r=>r[0]<=t).at(-1)[0],position:V?(['HELD','BROKE'].includes(e.w)?'belowBar':'aboveBar'):e.side<0?'aboveBar':'belowBar',shape:'circle',color:P.ink,text:V?ALERT.WORD[e.w][2]:'alert'}}).sort((a,b)=>a.time-b.time).filter((x,i,a)=>!i||x.time!==a[i-1].time))}catch{}}
+function pats(){                            // patterns of the open chart: 4H the last 60 candles, 1D the last 40
+  const o=cur();return o&&(tf==='4H'||tf==='1D')?PAT.last(closed(o.c,tf),tf==='4H'?60:40,TF[tf].s):[]}
+function marks(){const o=cur();if(!o||!cs)return;const X=pats(),PM=X.flatMap(x=>[{time:x.t-TF[tf].s,position:PAT.NAME[x.w][1]>0?'belowBar':'aboveBar',shape:'square',color:pal().mut,text:x===X.at(-1)?PAT.NAME[x.w][0]:''},...(x===X.at(-1)?x.at:[]).map((t,i)=>({time:t,position:PAT.NAME[x.w][1]>0?'belowBar':'aboveBar',shape:'square',color:pal().mut,text:String(i+1)}))]);
+  $('ptW').innerHTML=X.length?`<b>Patterns on this chart:</b> ${X.slice(-3).reverse().map(x=>`${PAT.NAME[x.w][0]}, ${day(x.t-1)}${tf==='4H'?' '+hm(x.t):''} (books: ${PAT.NAME[x.w][1]>0?'up':'down'})`).join(' · ')}. Not proven, our count ends on 1 March.`:'';const t0=o.c[0][0],P=pal(),step=TF[tf].s;try{cs.setMarkers([...lev,...evs].filter(e=>e.s===sel()&&e.t>=t0).map(e=>{const V=e.k==='level',t=V?e.t-1:e.t;return{time:o.c.filter(r=>r[0]<=t).at(-1)[0],k:1,position:V?(['HELD','BROKE'].includes(e.w)?'belowBar':'aboveBar'):e.side<0?'aboveBar':'belowBar',shape:'circle',color:P.ink,text:V?ALERT.WORD[e.w][2]:'alert'}}).concat(PM).sort((a,b)=>a.time-b.time||(b.k||0)-(a.k||0)).filter((x,i,a)=>!i||x.time!==a[i-1].time||x.position!==a[i-1].position).map(({k,...x})=>x))}catch{}}
 function liveDraw(){
   if(tab!=='Live')return;const R=SCAN.rows(looks),T=Date.now()/1000,z=looks.at(-1);document.querySelectorAll('#puW button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===pw));$('scOn').textContent=scOn?'Pause the scan':'Start the scan';
   if(z&&!(scBusy&&looks.length<3))$('scT').textContent=scOn?`${z.m.size} coins, last look ${new Date(z.t*1000).toLocaleTimeString('en-GB')}`:'paused';
@@ -932,7 +1055,7 @@ function alertsDraw(){
 let lev=store.get('lev',[]),lz=store.get('lz',{}),lvT=store.get('lvT',{}),lvBusy=false,lvAt=0,readT=store.get('readT',0),readP=readT,alB=store.get('alB','all'),noteT=0;const alS=store.get('alS',{jump:true,vol:true,thin:true});
 if(!Array.isArray(lev))lev=[];lev=lev.filter(e=>e&&e.p>0&&ALERT.WORD[e.w]&&Date.now()/1000-e.t<ALERT.KEEP);
 const isMine=e=>coins.includes(e.s),inbox=()=>[...lev.filter(e=>isMine(e)&&e.t>clearT&&Date.now()/1000-e.t<SCAN.OLD),...today().filter(e=>isMine(e)||(alS.thin||!SCAN.thin(e))&&alS[e.k==='jump'?'jump':'vol'])].sort((a,b)=>b.t-a.t);
-function badge(){const n=tab==='Alerts'?0:inbox().filter(e=>e.at>readT).length;$('alN').hidden=!n;$('alN').textContent=n>99?'99+':n;$('alN').setAttribute('aria-label',n+' new')}
+function badge(){const now=Date.now()/1000,n=tab==='Alerts'?0:inbox().filter(e=>e.at>readT).length+cards().filter(k=>k.at>readT||k.t>readT&&k.t<now).length+pap.filter(k=>k.ch>readT).length;$('alN').hidden=!n;$('alN').textContent=n>99?'99+':n;$('alN').setAttribute('aria-label',n+' new')}
 function readNow(){readP=readT;readT=Math.floor(Date.now()/1000);store.set('readT',readT)}
 function banner(L){                         // L = alerts that have just come in
   L=L.filter(e=>alB==='all'?isMine(e)||!SCAN.thin(e):alB==='mine'&&isMine(e));if(!L.length||tab==='Alerts'||document.hidden)return;
@@ -947,11 +1070,79 @@ async function levelCheck(){                // once an hour, 20 seconds after it
       const N=ALERT.run(s,h,D,from,lev).map(e=>({...e,at:Math.floor(Date.now()/1000)}));lev.push(...N);got.push(...N);lvT[s]=T}catch{}}));await wait(500)}
   lev.sort((a,b)=>b.t-a.t);for(const d of Object.keys(lz))if(+d<Math.floor(T/ALERT.D)-1)delete lz[d];for(const s of Object.keys(lvT))if(!coins.includes(s))delete lvT[s];
   store.set('lev',lev);store.set('lz',lz);store.set('lvT',lvT);lvBusy=false;if(L.some(s=>lvT[s]===T))lvAt=Date.now()/1000;alertsDraw();marks();whyDraw();banner(got.sort((a,b)=>b.t-a.t))}
-function onMinute(){setTimeout(()=>{scan();levelCheck();onMinute()},60100-Date.now()%6e4+1500)}
+let ptn=store.get('ptn',{}),ptBusy=false;       // ptn[coin] = {e: close time of the last 4H candle looked at, L: patterns of the last 24 hours (4H) and 3 days (daily)}
+async function patCheck(){                  // after every 4-hour candle: the closed 4H and daily candles of my coins
+  const T=Math.floor(Date.now()/144e5)*14400;if(ptBusy||document.hidden||Date.now()/1000-T<25)return;const L=coins.filter(s=>ptn[s]?.e!==T);if(!L.length){patDraw();return}ptBusy=true;
+  for(let i=0;i<L.length;i+=4){await Promise.all(L.slice(i,i+4).map(async s=>{try{const a=closed((await candles(s,'4H',150)).c,'4H'),d=closed((await candles(s,'1D',150)).c,'1D');if(a.at(-1)?.[0]!==T-14400)return;
+      ptn[s]={e:T,L:[...PAT.last(a,24,14400).filter(x=>x.t>T-86400).map(x=>({...x,c:'4H'})),...PAT.last(d,6,86400).filter(x=>x.t>T-3*86400).map(x=>({...x,c:'1D'}))].map(({w,t,p,c})=>({w,t,p,c}))}}catch{}}));await wait(500)}
+  for(const s of Object.keys(ptn))if(!coins.includes(s))delete ptn[s];store.set('ptn',ptn);ptBusy=false;patDraw()}
+function patDraw(){if(tab!=='Alerts')return;const L=coins.flatMap(s=>(ptn[s]?.L||[]).map(x=>({...x,s}))).sort((a,b)=>b.t-a.t);
+  $('ptN').textContent=ptBusy?'looking at the 4-hour and daily candles…':L.length?'4H of the last 24 hours, daily of the last 3 days. Names from the trading books: whether they are right about coins is being counted until 1 March.':'No pattern on the 4-hour and daily charts right now.';
+  $('ptL').innerHTML=L.slice(0,40).map(x=>`<li><button class="row" data-s="${esc(x.s)}" data-tf="${x.c}"><b>${esc(x.s)} <span class="st">${PAT.NAME[x.w][0]}</span></b><b class="n">${x.c}</b><span class="dim">${x.c==='1D'?'day of '+day(x.t-1):'closed '+hm(x.t)+', '+ago(x.t)}, at $${fmt(x.p,prec(x.p))}</span><span class="n dim">books: ${PAT.NAME[x.w][1]>0?'up':'down'}</span></button></li>`).join('')}
+// ---- signal cards (signals.js): new coins on Upbit and announced closings there. Upbit answers a web page about once in ten seconds
+let upAt=0,upOk=0,upBusy=false,nw=store.get('nw',{}),sgS={},sgBusy=false,sgH=0;       // nw[coin] = {t: hour of its first trade on Upbit, at: when this phone saw it, h: enough price history} or {old: 1}
+async function upLook(){
+  if(upBusy||document.hidden||Date.now()-upAt<6e5)return;upBusy=true;upAt=Date.now();
+  try{const all=(await get('https://api.upbit.com/v1/market/all?isDetails=false')).map(x=>x.market);upOk=Date.now()/1000;
+    for(const s of SIG.fresh(all).filter(s=>!nw[s]).slice(0,12)){await wait(11e3);
+      const c=await get(`https://api.upbit.com/v1/candles/minutes/60?market=KRW-${s}&count=200`);if(!Array.isArray(c)||!c.length)continue;const t=Math.min(...c.map(x=>Date.parse(x.candle_date_time_utc+'Z')/1000));
+      if(c.length>=200||t<SIG.START){nw[s]={old:1};continue}
+      const d=(await candles(s,'1D',40)).c;nw[s]={t,at:Math.floor(Date.now()/1000),h:d.length>=30}}
+    store.set('nw',nw)}catch{}
+  upBusy=false;await sigCheck(true)}
+function cards(){const T=Date.now()/1000;return[...SIG.CLOSING.map(([s,t])=>({s,...SIG.closing(t)})),...Object.entries(nw).filter(([,x])=>x.t&&x.h).map(([s,x])=>({s,at:x.at,...SIG.upbit(x.t)}))].map(k=>({...k,id:k.r+k.s+k.known})).filter(k=>T<k.end+7*86400).sort((a,b)=>(T<a.t)-(T<b.t)||(T<a.t?a.t-b.t:b.t-a.t))}
+async function sigCheck(force){             // after every closed hour: the 1-hour candles of the cards that have started
+  const T=Math.floor(Date.now()/36e5);if(sgBusy||document.hidden||!force&&(sgH===T||Date.now()/1000-T*3600<20)){sigDraw();return}sgBusy=true;sgH=T;const now=Date.now()/1000;
+  for(const k of cards()){if(now<k.t+20){sgS[k.id]={w:'WAIT'};continue}try{sgS[k.id]=SIG.state(k,closed((await candles(k.s,'1H',270)).c,'1H'),now)}catch{}}
+  sgBusy=false;sigDraw();const N=cards().filter(k=>sgS[k.id]?.w==='OPEN'&&now-k.t<3700);if(N.length&&alB!=='off'&&tab!=='Alerts'&&!store.get('sgB',[]).includes(N[0].id)){store.set('sgB',[N[0].id,...store.get('sgB',[])].slice(0,50));const el=$('note');el.dataset.s='';el.innerHTML=`<b>Signal card open: ${esc(N[0].s)} short, on paper</b>${SIG.R[N[0].r].name}`;el.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>el.hidden=true,9000)}}
+function sigDraw(){
+  badge();if(tab!=='Alerts')return;const L=cards(),T=Date.now()/1000,when=t=>`${day(t)}, ${hm(t)}`,WD={WAIT:['Waiting',''],OPEN:['Open','new'],DONE:['Finished',''],STOP:['Stopped','dn'],NOPRICE:['No price','warn']},op=L.filter(k=>sgS[k.id]?.w==='OPEN').length;
+  $('sgN').textContent=`${op} open, ${L.filter(k=>T<k.t).length} coming up. On paper: the reason passed our exam, the trade is not proven yet. `+(upOk?`Upbit looked at ${hm(upOk)}.`:upAt?'Upbit does not answer yet.':'Looking at Upbit…');
+  const told={};$('sgL').innerHTML=L.map(k=>{const R=SIG.R[k.r],more=!told[k.r]||T>=k.t,o=sgS[k.id]||{w:T<k.t?'WAIT':''},[w,c]=WD[o.w]||['…',''],d=o.p?prec(o.p):2,p=pNow(k.s),live=o.w==='OPEN'&&p?R.side*(p/o.p-1):o.res;told[k.r]=1;
+    return`<button class="sg${o.w==='OPEN'?' on':''}" data-s="${esc(k.s)}"><span class="h"><b>${esc(k.s)} · ${R.side<0?'Short':'Long'}</b><span class="st ${c}">${w}</span><span class="st">Exam passed, on paper</span>${(last(k.s)?.[2]??1e9)<5e5?`<span class="st warn">thin: ${usd(last(k.s)[2])} a day</span>`:''}</span><p><b>${R.name}.</b>${more?' '+R.why:''}</p>
+<dl><div><dt>In</dt><dd>${o.p?`$${fmt(o.p,d)}, ${when(k.t)}`:`${when(k.t)}, at the price then`}</dd></div><div><dt>Stop</dt><dd>${o.p?`hourly close at $${fmt(o.stop,d)}`:`hourly close ${R.stop*100}% higher`}</dd></div><div><dt>Out</dt><dd>${o.w==='STOP'?`stopped at $${fmt(o.q,d)}, ${when(o.at)}`:o.w==='DONE'?`$${fmt(o.q,d)}, ${when(k.end)}`:when(k.end)}</dd></div>${fin(live)?`<div><dt>${o.w==='OPEN'?'Now':'Result after costs'}</dt><dd class="${cls(live)}">${pc(live)}</dd></div>`:''}${more?`<div><dt>With $100 x 10</dt><dd>${k.r==='U'?'stop 8% higher (−$83), target 8% lower (+$77)':'not for 10x, the stop is too far'}</dd></div>`:''}</dl>${more?`<p class="dim">${R.past}</p>`:''}</button>`}).join('')}
+// ---- paper cards (paper.js): a level chosen by eye, frozen on this phone, judged once a minute while the page is open and looked up later when it was closed
+let pap=store.get('pap',[]),pcD=null,pcK='',papBusy=false,papAt=0;if(!Array.isArray(pap))pap=[];
+const PW={WAIT:['Waiting for the price',''],NEAR:['Close to your order','new'],OPEN:['In the trade','new'],TARGET:['Target reached','up'],STOP:['Stopped','dn'],TIME:['Out after 72 hours',''],EXPIRED:['Not filled in 24 hours',''],CANCEL:['Cancelled',''],NODATA:['No prices for this time','warn']};
+const sd=x=>Math.abs(x)<.05?'$0':(x<0?'−':'+')+'$'+(Math.abs(x)<10?Math.abs(x).toFixed(1):Math.round(Math.abs(x))),dir=k=>k.side>0?'Long':'Short',papLive=s=>pap.filter(k=>(!s||k.s===s)&&!PAPER.END[k.r?.w]),stopOf=k=>k.e*(1-k.side*k.sl),goalOf=k=>k.e*(1+k.side*k.tp);
+function papSave(){pap=pap.slice(0,400);store.set('pap',pap)}
+function pcDraw(){                          // the buttons under the levels
+  const s=sel(),p=now(s),d=p?prec(p):2,L=view(s,p).filter(z=>['S1','S2','R1','R2'].includes(z.name)),H=L.map(z=>{const up=z.side==='S',e=up?z.hi:z.lo;return`<button type="button" data-n="${z.name}" data-e="${e}" aria-pressed="${pcD?.s===s&&pcD.n===z.name}"><span class="${up?'s':'r2'}">${up?'Long':'Short'} at ${z.name}</span><small>$${fmt(e,d)}</small></button>`}).join('')+(p?`<button type="button" data-n="" aria-pressed="${!!pcD&&pcD.s===s&&!pcD.n}">Other price<small>type it</small></button>`:'');
+  if(H!==pcK){pcK=H;$('pcB').innerHTML=H}if(pcD&&pcD.s!==s){pcD=null;pcForm()}else if(pcD)pcSum()}
+function pcForm(){const F=$('pcF');F.hidden=!pcD;if(!pcD){F.innerHTML='';return}const k=pcD,S=(n,A)=>`<div class="seg" data-k="${n}">${A.map(v=>`<button type="button" data-v="${v}" aria-pressed="${k[n]===v}">${v*100}%</button>`).join('')}</div>`;
+  F.innerHTML=`<label>Limit order at<input id="pcE" inputmode="decimal" autocomplete="off" value="${k.e?fmt(k.e,prec(k.e)).replace(/,/g,''):''}" placeholder="Price"></label><label>Stop</label>${S('sl',[.01,.02,.03,.05])}<label>Target</label>${S('tp',[.03,.05,.06,.09])}<dl id="pcS"></dl><div id="pcX" class="dim"></div><button class="go" id="pcGo">Save paper card</button>`;pcSum()}
+function pcSum(){if(!pcD||!$('pcS'))return;const k=pcD;k.p=now(k.s);if(k.e>0&&!k.n)k.side=k.e<k.p?1:-1;const bad=PAPER.bad(k),d=k.e>0?prec(k.e):2;
+  $('pcS').innerHTML=k.e>0?`<div><dt>${esc(k.s)}, ${dir(k).toLowerCase()}</dt><dd>${pc(k.e/k.p-1)} from the price now</dd></div><div><dt>Stop</dt><dd>$${fmt(stopOf(k),d)}, about ${sd(PAPER.usd(k,stopOf(k)))}</dd></div><div><dt>Target</dt><dd>$${fmt(goalOf(k),d)}, about ${sd(PAPER.usd(k,goalOf(k)))}</dd></div><div><dt>Wins you need</dt><dd>${Math.ceil(PAPER.needed(k.sl,k.tp)*100)} of 100</dd></div><div><dt>The order waits</dt><dd>24 hours, then out after 72</dd></div>`:'';
+  $('pcX').textContent=bad;$('pcGo').disabled=!!bad}
+function pcSave(){const k=pcD;if(!k||PAPER.bad(k))return;const L=papLive();
+  if(L.some(x=>x.s===k.s&&x.side===k.side&&Math.abs(x.e/k.e-1)<.003)){$('pcX').textContent='You already have a card at this level.';return}if(L.length>=40){$('pcX').textContent='40 open cards is the limit. Wait until some are finished.';return}
+  const T=Date.now(),u=x=>fin(x)?+x.toFixed(4):null;pap.unshift({id:T,t:Math.floor(T/1000),s:k.s,side:k.side,e:k.e,sl:k.sl,tp:k.tp,n:k.n,p:k.p,b:u(tick.BTC?.ch),c:u(tick[k.s]?.ch),r:{w:'WAIT'}});papSave();pcD=null;pcForm();pcK='';pcDraw();$('pcM').textContent=`Saved: ${k.s} ${dir(k).toLowerCase()} at $${fmt(k.e,prec(k.e))}. It cannot be changed any more. You find it under Alerts.`;drawZones()}
+async function papCheck(){                  // 15-minute candles from the next quarter of an hour after a card was saved; 1-hour candles when the page was closed for more than 6 days
+  const now=Date.now()/1000,L=pap.filter(k=>!PAPER.END[k.r?.w]||k.u===undefined&&k.r.w!=='CANCEL'&&k.r.w!=='NODATA'&&now-k.t<25*86400);if(papBusy||document.hidden||!L.length||Date.now()-papAt<5e4)return;papBusy=true;papAt=Date.now();const S=[...new Set(L.map(k=>k.s))],news=[];
+  for(let i=0;i<S.length;i+=4){await Promise.all(S.slice(i,i+4).map(async s=>{try{const M=L.filter(k=>k.s===s),age=now-Math.min(...M.map(k=>k.t)),f=age<6.5*86400?'15m':'1H',q=TF[f].s,c=(await candles(s,f,Math.min(TF[f].n,Math.max(6,Math.ceil(age/q)+3)))).c;if(!c.length)return;
+      for(const k of M){if(!PAPER.END[k.r?.w]){const r=PAPER.judge(k,c,q,now);if(r.w!==k.r?.w){k.ch=Math.floor(now);if(r.w!=='WAIT')news.push(k)}k.r=r}if(PAPER.END[k.r.w]&&k.u===undefined&&k.r.w!=='NODATA'){const u=PAPER.luck(k,c,q,now);if(u!==null)k.u=+u.toFixed(2)}}}catch{}}));await wait(300)}
+  papSave();papBusy=false;papDraw();badge();if(S.includes(sel()))drawZones();
+  if(news.length&&alB!=='off'&&tab!=='Alerts'&&!document.hidden){const k=news[0],el=$('note');el.dataset.s=news.length===1?k.s:'';el.innerHTML=`<b>Paper card ${esc(k.s)}: ${PW[k.r.w][0].toLowerCase()}</b>${fin(k.r.usd)?`${sd(k.r.usd)} on paper`:''}${news.length>1?` and ${news.length-1} more`:''}`;el.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>el.hidden=true,9000)}}
+function papDraw(){
+  if(tab!=='Alerts')return;const Z=PAPER.score(pap),L=papLive(),when=t=>`${day(t)}, ${hm(t)}`,D=pap.filter(k=>PAPER.END[k.r?.w]).slice(0,30);
+  $('paN').textContent=!pap.length?'None yet. Open a coin, choose a level under the chart and save it before the price gets there. The page judges it by itself.':`${L.length} open. `+(Z.n?`Finished ${Z.n}: ${Z.filled} filled, ${Z.won} won, ${sd(Z.sum)} together. `+(Z.both>=10?`A card of yours made ${sd(Z.card)}, a made-up card at the same time ${sd(Z.luck)}. `:'')+(Z.n<100?`Too early to judge: it takes 100 finished cards.`:'100 cards: time for the check.'):'No result yet.');
+  $('paL').innerHTML=[...L,...D].map(k=>{const d=prec(k.e),p=pNow(k.s),r=k.r||{w:'WAIT'},w=r.w==='WAIT'&&p&&PAPER.away(k.side,p,k.e)<.005?'NEAR':r.w,[t,c]=PW[w],live=!PAPER.END[r.w],u=r.w==='OPEN'&&p?PAPER.usd(k,p):r.usd,R=(a,b,x='')=>`<div><dt>${a}</dt><dd class="${x}">${b}</dd></div>`;
+    return`<div class="sg${live&&w!=='WAIT'?' on':''}"><button class="row" data-s="${esc(k.s)}" style="min-height:0;padding:0;width:100%"><span class="h"><b>${esc(k.s)} · ${dir(k)}</b><span class="st ${c}">${t}</span></span></button><dl>${R('Limit order',`$${fmt(k.e,d)}${k.n?' ('+k.n+')':''}`)}${live&&p?R('Price now',`$${fmt(p,prec(p))}, ${pc(p/k.e-1)} from the order`):''}${R('Stop',`$${fmt(stopOf(k),d)}, about ${sd(PAPER.usd(k,stopOf(k)))}`)}${R('Target',`$${fmt(goalOf(k),d)}, about ${sd(PAPER.usd(k,goalOf(k)))}`)}${r.w==='WAIT'?R('Order waits until',when(k.t+PAPER.WAIT)):r.w==='OPEN'?R('Filled',when(r.f))+R('Out at the latest',when(r.f+PAPER.HOLD)):r.at?R('Finished',when(r.at)):''}${fin(u)&&r.w!=='CANCEL'&&(r.f!==undefined)?R(live?'Now':'Result',sd(u),u>0?'up':'dn'):''}</dl><p class="dim">Saved ${when(k.t)} at $${fmt(k.p,prec(k.p))}${fin(k.b)?`. In the 24 hours before: Bitcoin ${pc(k.b)}`:''}${fin(k.c)&&k.s!=='BTC'?`, ${esc(k.s)} ${pc(k.c)}`:''}.</p>${r.w==='WAIT'?`<button class="btn" style="margin-top:10px" data-x="${k.id}">Cancel this card</button>`:''}</div>`}).join('')+(pap.length?'<div class="seg" style="margin-top:10px"><button id="paC" type="button" data-copy="1">Copy my cards</button></div>':'')}
+// ---- every coin close to a support or resistance with two or more turns
+let allA=[],restBusy=false;
+async function rest(){                      // the levels of all coins over $200K a day, once after every 4-hour candle, behind the others
+  if(restBusy||document.hidden)return;restBusy=true;const end=hs.end,todo=allA.map(x=>x.s).filter(s=>!hs.m[s]);
+  for(let i=0;i<todo.length&&hs.end===end;i+=6){await Promise.all(todo.slice(i,i+6).map(async s=>{try{const c=closed(await bitget(s,'4H',TF['4H'].n+1),'4H').sort((a,b)=>a[0]-b[0]);if(c.length<96){hs.m[s]={z:[],g:.01,q:0};return}const a=levels(c);hs.m[s]={z:a.filter(z=>z.k==='zone').map(z=>({...z})),g:a.gap,q:0}}catch{}}));if(i%60===0)nlDraw(todo.length-i);await wait(700)}
+  if(todo.length)store.set('hs2',hs);restBusy=false;nlDraw(0)}
+function nlDraw(left=0){if(tab!=='Alerts')return;const S=[],R=[],A=allA.filter(x=>hs.m[x.s]);
+  for(const x of A){const p=pNow(x.s)||x.p,[a,b,I]=near(x.s,p);if(I)continue;if(a?.k==='zone'&&p/a.hi-1<=.01)S.push({...x,p,z:a.hi,d:p/a.hi-1,k:'S'});if(b?.k==='zone'&&b.lo/p-1<=.01)R.push({...x,p,z:b.lo,d:b.lo/p-1,k:'R'})}
+  const o=(a,b)=>a.d-b.d;$('nlN').textContent=A.length?`${A.length} coins looked at${left?`, ${left} to go`:''}. ${S.length} within 1% of a support, ${R.length} of a resistance. Bitcoin ${pc(tick.BTC?.ch)} in 24 hours. Places to look, not signals: on average an order at every such level lost about $2.`:'Working out the levels of all coins…';
+  $('nlL').innerHTML=[...S.sort(o).slice(0,10),...R.sort(o).slice(0,10)].map(x=>{const hard=x.k==='S'?x.ch<=-.1:x.ch>=.1;return`<li><button class="row" data-s="${esc(x.s)}"><b>${esc(x.s)} <span class="st ${x.k==='S'?'up':'dn'}">${x.k==='S'?'support':'resistance'}</span></b><b class="n">$${fmt(x.p,prec(x.p))}</b><span class="dim">${(x.d*100).toFixed(1)}% ${x.k==='S'?'above':'under'} $${fmt(x.z,prec(x.z))}${hard?` · <span class="warn">${x.k==='S'?'falling':'rising'} hard, careful</span>`:''}${x.v<5e5?' · thin':''}</span><span class="n ${cls(x.ch)}">${pc(x.ch)}</span></button></li>`}).join('')}
+function onMinute(){setTimeout(()=>{scan();levelCheck();patCheck();sigCheck();upLook();papCheck();papDraw();nlDraw();onMinute()},60100-Date.now()%6e4+1500)}
 
 // ---- start
 const pick=s=>{const k=coins.indexOf(s);if(k>=0){guest='';coin=k}else guest=s;go('Chart');show();if(!tick[s])ticks()};
-function go(t){if(tab==='Alerts'&&t!==tab)readNow();tab=t;if(t==='Market')setTimeout(smLoad,300);if(t==='Alerts'){readNow();$('note').hidden=true}for(const n of['Chart','Live','Alerts','Coins','Market'])$('t'+n).hidden=n!==t;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));list();liveDraw();alertsDraw();scrollTo(0,0);turn()}
+function go(t){if(tab==='Alerts'&&t!==tab)readNow();tab=t;if(t==='Market')setTimeout(smLoad,300);if(t==='Alerts'){readNow();$('note').hidden=true}for(const n of['Chart','Live','Alerts','Coins','Market'])$('t'+n).hidden=n!==t;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));list();liveDraw();alertsDraw();patDraw();sigDraw();papDraw();nlDraw();papCheck();scrollTo(0,0);turn()}
 const full=on=>document.body.classList.toggle('full',on);
 const flat=matchMedia('(orientation:landscape) and (max-height:520px)'),turn=()=>full(tab==='Chart'&&flat.matches);
 function clock(){const ok=Date.now()-lastOk<3e4;$('live').className=ok?'':'off';$('liveT').textContent=lastOk?(ok?'Live ':'Not updating since ')+new Date(lastOk).toLocaleTimeString('en-GB'):'connecting…'}
@@ -961,9 +1152,10 @@ function loop(){                            // the zones as bands. A close view 
     let bg=b.c+'2e',t='';if(wide){if(b.k==='S'){z=a+M;bg=`linear-gradient(${b.c}40,${b.c}00)`}else if(b.k==='R'){a=z-M;bg=`linear-gradient(${b.c}00,${b.c}40)`}else bg=`linear-gradient(${b.c}38,${b.c}08 22%,${b.c}08 78%,${b.c}38)`;if(b.k!=='IN')t=`zone ${b.k==='S'?'down':'up'} to ${fmt(b.k==='S'?b.lo:b.hi,b.d)}`}
     a=Math.max(0,a);z=Math.min(H,z);if(z-a<1){x.style.display='none';return}const k=[a|0,z|0,w|0,bg,t].join();if(x.dataset.k===k)return;x.dataset.k=k;
     x.style.cssText=`display:block;top:${a}px;height:${Math.max(3,z-a)}px;width:${w}px;background:${bg}`;const q=x.firstChild;q.textContent=t;q.style.cssText=`position:absolute;right:8px;${b.k==='S'?'bottom:2px':'top:2px'};font-size:12px;font-weight:600;color:${b.c}`})}
-  if(tab==='Chart')paint();requestAnimationFrame(loop)}
+  if(tab==='Chart'){paint();tidy()}requestAnimationFrame(loop)}
 function keep(s){if(coins.length>=20)return false;coins.push(s);store.set('coins',coins);guest='';coin=coins.length-1;return true}
 function start(){
+  $('ver').textContent=$('verF').textContent;
   if(!LC){$('cmsg').textContent='The chart library did not load. Please reload the page.';return}
   chart=LC.createChart($('chart'),{autoSize:true,handleScroll:{vertTouchDrag:false},handleScale:{axisPressedMouseMove:{price:false,time:true}},crosshair:{mode:LC.CrosshairMode.Normal},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.22}},timeScale:{borderVisible:false,rightOffset:4},layout:{fontFamily:'Inter, system-ui, sans-serif'}});
   cs=chart.addCandlestickSeries({priceLineVisible:true,lastValueVisible:true,autoscaleInfoProvider:wide});vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});chart.priceScale('').applyOptions({scaleMargins:{top:.82,bottom:0}});
@@ -974,7 +1166,16 @@ function start(){
   document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
   for(const[id,k,f]of[['smCap','c',v=>sm.cap=+v],['smVol','v',v=>sm.vol=+v],['smBy','b',v=>sm.by=v]])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset[k]);store.set('sm',sm);smDraw();smLoad()});
   setInterval(()=>{if(!document.hidden&&tab==='Market')smLoad()},6e4);
-  for(const i of['hot','picks','fUp','fDn','inbox','mcL','small'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(b.dataset.s)});
+  for(const i of['hot','picks','fUp','fDn','inbox','mcL','ptL','sgL','small'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){if(b.dataset.tf)tf=b.dataset.tf;pick(b.dataset.s)}});
+  $('nlL').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(b.dataset.s)});
+  $('pcB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=sel(),same=pcD&&pcD.s===s&&pcD.n===b.dataset.n;$('pcM').textContent='';pcD=same?null:{s,n:b.dataset.n,e:+b.dataset.e||0,side:b.dataset.n[0]==='R'?-1:1,sl:.03,tp:.06,p:now(s)};pcForm();pcDraw();if(pcD&&!pcD.n)$('pcE').focus()});
+  $('pcF').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const g=b.parentElement;pcD[g.dataset.k]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pcSum()});
+  $('pcF').addEventListener('input',()=>{const v=parseFloat($('pcE').value.replace(',','.'));pcD.e=v>0?v:0;if(pcD.n){const z=view(pcD.s,now(pcD.s)).find(z=>z.name===pcD.n),q=z&&(z.side==='S'?z.hi:z.lo);if(!q||Math.abs(q/pcD.e-1)>.01){pcD.n='';pcK='';pcDraw()}}pcSum()});
+  $('pcF').addEventListener('submit',e=>{e.preventDefault();pcSave()});
+  $('paL').addEventListener('click',async e=>{const x=e.target.closest('[data-x]'),b=e.target.closest('[data-s]'),c=e.target.closest('[data-copy]');
+    if(x){const k=pap.find(k=>k.id===+x.dataset.x);if(k&&k.r?.w==='WAIT'){if(x.dataset.sure){k.r={w:'CANCEL',at:Math.floor(Date.now()/1000)};papSave();papDraw()}else{x.dataset.sure=1;x.textContent='Tap again to cancel it'}}return}
+    if(c){const t='saved UTC,coin,side,level,price then,limit,stop %,target %,BTC 24h %,coin 24h %,state,filled UTC,finished UTC,out,dollars,made-up average\n'+pap.map(k=>{const i=t=>t?new Date(t*1000).toISOString().slice(0,16):'',f=v=>fin(v)?(v*100).toFixed(2):'';return[i(k.t),k.s,dir(k).toLowerCase(),k.n||'own',k.p,k.e,f(k.sl),f(k.tp),f(k.b),f(k.c),k.r?.w,i(k.r?.f),i(k.r?.at),k.r?.q??'',fin(k.r?.usd)?k.r.usd.toFixed(2):'',k.u??''].join()}).join('\n');let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}c.textContent=ok?`Copied ${pap.length} cards`:'This phone did not allow copying';setTimeout(()=>c.textContent='Copy my cards',4000);return}
+    if(b)pick(b.dataset.s)});
   $('puW').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){pw=+b.dataset.w;store.set('pw',pw);liveDraw()}});
   $('scOn').addEventListener('click',()=>{scOn=!scOn;store.set('scOn',scOn);liveDraw();picksDraw();scan()});$('scX').addEventListener('click',()=>{clearT=Date.now()/1000;store.set('clearT',clearT);alertsDraw();picksDraw()});$('toAl').addEventListener('click',()=>go('Alerts'));
   $('alS').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){alS[b.dataset.k]=!alS[b.dataset.k];store.set('alS',alS);alertsDraw()}});$('alB').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){alB=b.dataset.b;store.set('alB',alB);alertsDraw()}});
@@ -991,11 +1192,11 @@ function start(){
   $('mineX').addEventListener('click',()=>{delete mine[sel()];store.set('mine',mine);$('mineV').value='';drawZones();facts()});
   $('full').addEventListener('click',()=>full(!document.body.classList.contains('full')));flat.addEventListener('change',turn);turn();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>cur()&&draw());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!looks.length||Date.now()/1000-looks.at(-1).t>70)scan();levelCheck();clock();beat();ticks();more(sel());lqLoad(sel());voLoad(sel())}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!looks.length||Date.now()/1000-looks.at(-1).t>70)scan();levelCheck();papCheck();clock();beat();ticks();more(sel());lqLoad(sel());voLoad(sel())}});
   for(const i of['views','kinds'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;mapV=b.dataset.v==='O'?store.get('ov','B'):b.dataset.v;if(ord())store.set('ov',mapV);store.set('view',mapV);views();if(cur())draw();lqDraw();lqLoad(sel());voDraw();voLoad(sel())});
   $('days').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;vd=+b.dataset.w;store.set('vd',vd);voDraw()});
   $('wins').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;win=+b.dataset.w;store.set('win',win);lqDraw()});views();setInterval(()=>{if(tab==='Chart'){lqLoad(sel());voLoad(sel())}},3e4);
-  show();ticks();market();loop();setTimeout(hot,1200);setTimeout(scan,2500);setTimeout(levelCheck,5000);onMinute();setInterval(()=>{if(!document.hidden)hot()},12e4);setInterval(beat,5000);setInterval(ticks,15000);setInterval(()=>{if(!document.hidden&&tab==='Chart')book(sel())},15000);setInterval(()=>{if(!document.hidden)more(sel())},3e5);setInterval(futures,25e3);setInterval(clock,1000);
+  show();ticks();market();loop();setTimeout(hot,1200);setTimeout(scan,2500);setTimeout(levelCheck,5000);setTimeout(patCheck,9000);setTimeout(upLook,3000);setTimeout(papCheck,3500);onMinute();setInterval(()=>{if(!document.hidden)hot()},12e4);setInterval(beat,5000);setInterval(ticks,15000);setInterval(()=>{if(!document.hidden&&tab==='Chart')book(sel())},15000);setInterval(()=>{if(!document.hidden)more(sel())},3e5);setInterval(futures,25e3);setInterval(clock,1000);
 }
 start();
 }
