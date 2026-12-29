@@ -16,7 +16,12 @@ function context(k,z,t,X,M,levels){              // one card: everything measura
   return{m15:r5(r15),h1:r5(r1),h4:r5(ret(c,i,16)),h24:r5(r24),h72:n>18?r5(p/H[n-19][4]-1):null,d7:n>42?r5(p/H[n-43][4]-1):null,range:r5(a),calm:n>42?r2(rg(H.slice(-6))/rg(H.slice(-42))):null,vol1:r2(v(4)/(v(96)/24)),place:r2((p-lo)/(hi-lo)),strong:M.mid24===null||r24===null?null:r5(r24-M.mid24),btc:r2(cor),
     speed:a?r2(-g*r1/a):null,push:a&&r15!==null?r2(-g*(4*r15-r1)/a):null,wick:w>0?r2((g>0?Math.min(l[1],l[4])-l[3]:l[2]-Math.max(l[1],l[4]))/w):null,zone:r5(z.hi/z.lo-1),turns:z.n,age:r2((t-z.t)/DAY),daily:day,hour:d.getUTCHours(),day:d.getUTCDay(),session:session(d.getUTCHours())}}
 
-const book=(d,p)=>{const S=(L,f)=>Math.round((L||[]).map(r=>[+r[0],+r[1]]).filter(r=>f(r[0])).reduce((s,r)=>s+r[0]*r[1],0));return{buy1:S(d.bids,x=>x>=p*.99),buy2:S(d.bids,x=>x>=p*.98),sell1:S(d.asks,x=>x<=p*1.01),sell2:S(d.asks,x=>x<=p*1.02)}};
+// the order book of a coin, deep enough for 2%: Bitget gives 100 prices a side, for big coins that is only 0.03% to 1%. Then the next coarser book is asked too (since 29 Dec 2026; before, 6 of 133 first records were cut off). -> [[bids, asks, how far it reaches]], finest first
+async function deep(get,s,need=.02){const o=[];for(const a of['scale0','scale1','scale2']){let d;try{d=await get(`merge-depth?productType=usdt-futures&symbol=${encodeURIComponent(s)}USDT&precision=${a}&limit=max`)}catch{break}if(!d?.bids?.length||!d.asks?.length)break;const B=d.bids.map(r=>[+r[0],r[0]*r[1]]),Z=d.asks.map(r=>[+r[0],r[0]*r[1]]),m=(B[0][0]+Z[0][0])/2,last=o.at(-1);o.push([B,Z,Math.min(1-B.at(-1)[0]/m,Z.at(-1)[0]/m-1),m]);if(o.at(-1)[2]>=need||last&&o.at(-1)[2]<=last[2])break}return o.length?o:null}
+// dollars between the prices a and b on one side (1 buy, -1 sell), from the finest book that reaches that far
+const money=(o,side,a,b)=>{const m=o[0][3],far=Math.max(Math.abs(a/m-1),Math.abs(b/m-1)),x=o.find(q=>q[2]>=far-1e-9)||o.at(-1);return Math.round(x[side>0?0:1].filter(r=>r[0]>=a&&r[0]<=b).reduce((s,r)=>s+r[1],0))};
+const within=(o,side,p,w)=>side>0?money(o,1,p*(1-w),p*(1+w)):money(o,-1,p*(1-w),p*(1+w)),reach=o=>+Math.max(...o.map(x=>x[2])).toFixed(4),biggest=(o,side)=>{const x=o[0][side>0?0:1].filter(r=>Math.abs(r[0]/o[0][3]-1)<=.02).sort((a,b)=>b[1]-a[1])[0];return x?[x[0],Math.round(x[1])]:null};
+const book=(o,p)=>({buy1:within(o,1,p,.01),buy2:within(o,1,p,.02),sell1:within(o,-1,p,.01),sell2:within(o,-1,p,.02),reach:reach(o)});
 const fees=(k,F)=>{let s=0;for(const x of F||[])if(x[0]>k.r.f&&x[0]<k.r.at)s-=k.side*x[1]*k.z;return r2(s)};      // F = [[time, rate]]: longs pay a rate above 0. A trade that is closed inside a candle does not pay the fee at the end of it
 
 // who hit the market? T = the public trades up to the signal time t (not one second later), newest first: [[time, side 1 buy | -1 sell, $]]; full = the whole hour is there
@@ -26,7 +31,7 @@ function trades(T,t){const L=T.filter(x=>x[0]<t&&x[0]>=t-3600),S=(A,f=x=>x[2])=>
 // WHEN was each piece of information known? b = a first record. Everything in m0, c0 and f0 was known at the signal time t: closed candles and finished trades. The order book and the numbers of the ticker only from the moment we looked.
 const GROUPS=['m0','c0','f0','n0'],known=b=>b.av||{plan:b.t,m0:b.t,c0:b.t,...(b.n0?{n0:b.n0.at}:{})};
 // THE ONLY DOOR for a model: what was known at the moment `when`. Never read the groups directly. A model that uses the order book (n0) may only be judged on cards that were still waiting at that moment, or the gap itself gives the answer away.
-function inputs(b,when){const A=known(b),o={};for(const g of GROUPS)if(b[g]&&A[g]<=when)for(const q in b[g]){const v=b[g][q];if(v!==null&&typeof v==='object')for(const w in v)o[`${g}.${q}.${w}`]=v[w];else if(!['at','to','tick'].includes(q))o[`${g}.${q}`]=v}return o}
+function inputs(b,when){const A=known(b),o={};for(const g of GROUPS)if(b[g]&&A[g]<=when)for(const q in b[g]){const v=b[g][q];if(v!==null&&typeof v==='object')for(const w in v)o[`${g}.${q}.${w}`]=v[w];else if(!['at','to','tick','reach'].includes(q))o[`${g}.${q}`]=v}return o}
 // what should be there and is not
 const WANT={'Order book':b=>b.n0?.buy1,'Spread':b=>b.n0?.gap,'Funding rate':b=>b.n0?.fund,'Open interest now':b=>b.n0?.oi,'Open interest against 1 hour ago':b=>b.n0?.oi1,'Open interest against 4 hours ago':b=>b.n0?.oi4,'Open interest against 24 hours ago':b=>b.n0?.oi24,'Buyers against sellers, last hour':b=>b.f0?b.f0.buy60:b.n0?.buyers,'Whole market':b=>b.m0?.mid24,'Bitcoin':b=>b.m0?.BTC?.h24,'Coin: speed and range':b=>b.c0?.speed,'Coin: 7 days':b=>b.c0?.d7,'Coin: link with Bitcoin':b=>b.c0?.btc,'Coin: daily level':b=>b.c0?.daily};
 const missing=b=>Object.keys(WANT).filter(w=>{const v=WANT[w](b);return v===null||v===undefined});
@@ -62,4 +67,4 @@ function summary(K,T,NAMES,PRAC,fair){           // the numbers of the laborator
   const h=V.filter(k=>k.pub&&k.r?.f!==undefined).map(PRAC.hand),p=h.filter(x=>x.page!==null);o.hand={n:h.length,record:h.filter(x=>x.record).length,before:V.filter(k=>k.pub&&k.r?.f!==undefined&&PRAC.fill(k)<(k.pc||k.pub)).length,shown:p.length,page:p.filter(x=>x.page).length};
   o.data=complete(Y,PRAC);      // cards of version 3: the older ones had no trades and no history of open interest, that cannot be repaired
   return o}
-module.exports={market,context,book,fees,trades,inputs,known,missing,complete,diagnose,path,summary,at,range};
+module.exports={market,context,book,deep,money,within,reach,biggest,fees,trades,inputs,known,missing,complete,diagnose,path,summary,at,range};

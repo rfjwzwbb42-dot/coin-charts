@@ -15,16 +15,27 @@ on:
 permissions:
   contents: write
   actions: write
-concurrency:
-  group: engine
-  cancel-in-progress: false
 jobs:
+  # The booked run waits here, outside the queue. Until 29 Dec 2026 it waited inside, and GitHub sometimes opened the queue up to 48 minutes after the run before had ended.
+  wait:
+    if: ${{ inputs.booked != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: quarter
+    steps:
+      - run: echo "it is time"
   run:
+    needs: wait
+    if: ${{ !cancelled() && (needs.wait.result == 'success' || needs.wait.result == 'skipped') }}
+    concurrency:
+      group: engine
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment: ${{ inputs.booked && 'quarter' || 'now' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - run: bash engine/run.sh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,4 +48,5 @@ jobs:
           now=$(date +%s)
           case "$BOOKED" in *[!0-9]*) BOOKED="";; esac
           if [ -n "$BOOKED" ] && [ $((now - BOOKED)) -lt 420 ]; then echo "SAFETY STOP: started $((now - BOOKED)) s after booking, the wait timer is not set. No new booking."; exit 0; fi
+          for s in waiting queued pending; do n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow engine.yml --status "$s" --limit 5 --json databaseId --jq length); if [ "${n:-0}" -gt 0 ]; then echo "already booked ($s)"; exit 0; fi; done      # one chain, never two
           gh workflow run engine.yml --repo "$GITHUB_REPOSITORY" --ref main -f booked="$now"
