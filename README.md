@@ -1,0 +1,2 @@
+# Memory
+Public market data of Bitget futures, saved by engine/tape.js of branch main, one packed file a day and kind, never changed: market (hourly, all coins: price, open interest, funding), books (order book near waiting practice orders), decisions (which practice cards could be chosen, by whom, why not), rejected (levels without a card and why), entries (buyers and sellers in the hour before an entry), candles15 (15-minute candles), contracts. Facts only. Practice on paper, no advice.
