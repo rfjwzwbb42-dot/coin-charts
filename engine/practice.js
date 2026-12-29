@@ -18,6 +18,9 @@ const PRAC={
   plan(side,z,o){                                // z = the zone of the order, o = the next level on the other side -> stop 0.3% behind the zone, target 0.2% before the next level, always $100 x 10 = $1,000; null = no room for a trade
     if(!o)return null;const e=side>0?z.hi:z.lo,sl=Math.max(PRAC.LOSS[0],side>0?1-z.lo*.997/e:z.hi*1.003/e-1),tp=Math.min(PRAC.GOAL[1],side>0?o.lo*.998/e-1:1-o.hi*1.002/e);
     return sl<=PRAC.LOSS[1]&&tp>=PRAC.GOAL[0]&&tp>=PRAC.TIMES*sl?{e,sl:+sl.toFixed(4),tp:+tp.toFixed(4),z:PRAC.SIZE}:null},
+  why(side,z,o){                                 // why plan() said no, for the memory of rejected levels
+    if(!o)return'no level on the other side';const e=side>0?z.hi:z.lo,sl=Math.max(PRAC.LOSS[0],side>0?1-z.lo*.997/e:z.hi*1.003/e-1),tp=Math.min(PRAC.GOAL[1],side>0?o.lo*.998/e-1:1-o.hi*1.002/e);
+    return sl>PRAC.LOSS[1]?'stop too wide':tp<PRAC.GOAL[0]?'target too near':'target less than twice the stop'},
   full:k=>!(k.z>0)||k.z===PRAC.SIZE?k:{...k,z:PRAC.SIZE,...(Number.isFinite(k.r?.usd)?{r:{...k.r,usd:+(k.r.usd*PRAC.SIZE/k.z).toFixed(2)}}:{})},      // the first cards (28 Dec 2026, before 12:50 UTC) had smaller positions: the same card with $1,000
   net:k=>k.r.usd+(k.fu||0),                        // THE result of a card since 28 Dec 2026, 23:00 UTC: after costs AND funding. Every sum, average and lesson uses it; k.r.usd alone is the official judge's result before funding
   SEE:150,ACT:600,                               // a new card reaches an open page within about 2.5 minutes after it was published (GitHub's copy is up to 1 minute old, the page asks once a minute); a person needs 10 minutes to place the order

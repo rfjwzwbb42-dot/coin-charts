@@ -1,7 +1,7 @@
 // The card engine (28 Dec 2026): makes, judges and learns from the signal cards day and night, without a phone. node engine/engine.js <folder of the data branch>
 // Same rules and same files as the page (levels.js, paper.js, practice.js, journal.js). It looks at every closed quarter of an hour since its last run, so a late run loses nothing and gives the same cards.
 // Only public prices of Bitget futures. No keys, no orders, no money: practice.
-const fs=require('fs'),path=require('path'),near=f=>require(fs.existsSync(path.join(__dirname,f))?path.join(__dirname,f):path.join(__dirname,'..',f)),{levels,choose}=near('levels.js'),PAPER=near('paper.js'),PRAC=near('practice.js'),JOUR=near('journal.js'),FAM=near('family.js'),LAB=near('lab.js'),{createHash}=require('crypto'),VER=3;
+const fs=require('fs'),path=require('path'),near=f=>require(fs.existsSync(path.join(__dirname,f))?path.join(__dirname,f):path.join(__dirname,'..',f)),{levels,choose}=near('levels.js'),PAPER=near('paper.js'),PRAC=near('practice.js'),JOUR=near('journal.js'),FAM=near('family.js'),LAB=near('lab.js'),TAPE=near('tape.js'),CODE=(process.env.GITHUB_SHA||'').slice(0,7)||null,{createHash}=require('crypto'),VER=3;
 const START=+process.env.START||Date.UTC(2026,11,28,11,30)/1000,Q=900,MINV=2e5,B='https://api.bitget.com/api/v2/mix/market/',STABLE=new Set(['USDT','USDC','USDS','USDE','USD1','USDG','OUSD','FDUSD','PYUSD','RLUSD','EURC','DAI','TUSD','JPYC']);
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),D=process.argv[2],file=f=>path.join(D,f),read=(f,d)=>fs.existsSync(file(f))?JSON.parse(fs.readFileSync(file(f),'utf8')):d;
 async function get(u){for(let i=0;;i++)try{const r=await fetch(B+u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(d.code!=='00000')throw Error(d.msg);return d.data}catch(e){if(i===4)throw e;await wait(700*2**i)}}
@@ -17,8 +17,9 @@ function step(t,X,S){
   for(const s in X){const{c,h}=X[s];if(!h?.length||!c.length)continue;const i=at(c,t-Q);if(i<96||c[i-96][0]!==t-Q-86400)continue;let v=0;for(let j=i-95;j<=i;j++)v+=c[j][5];if(v<MINV)continue;
     const e=Math.floor(t/14400)*14400;if(X[s].e!==e){X[s].e=e;const a=h.filter(r=>r[0]+14400<=e).slice(-540);X[s].z=null;if(a.length>=96&&a.at(-1)[0]===e-14400){const l=levels(a);X[s].z=Object.assign(l.filter(z=>z.k==='zone'),{gap:l.gap})}}
     const Z=X[s].z,p=c[i][4];if(!Z?.length)continue;const N=choose(Z,p),f=n=>N.find(z=>z.name===n);if(f('In'))continue;
-    for(const[z,o,side]of[[f('S1'),f('R1'),1],[f('R1'),f('S1'),-1]]){const P=z&&PRAC.plan(side,z,o);if(P)C.push({zo:z,s,side,...P,p,ch:p/c[i-96][4]-1,v:Math.round(v),n:z.n})}}
-  const N=PRAC.fresh(C,[...S.open,...S.done],t,btc);if(N.length){const M=LAB.market(t,X);for(const k of N){const z=C.find(c=>c.s===k.s&&c.side===k.side).zo,h=PRAC.CHANCE[k.g];Object.assign(k,{b:+k.b.toFixed(5),c:+k.c.toFixed(5),ver:VER,lo:z.lo,hi:z.hi,pr:{fill:h[0],tp1:h[1],win:h[2]},m0:M,c0:LAB.context(k,z,t,X,M,levels)})}}S.open.push(...N);(S.born||=[]).push(...N);
+    for(const[z,o,side]of[[f('S1'),f('R1'),1],[f('R1'),f('S1'),-1]]){const P=z&&PRAC.plan(side,z,o);if(z&&!P){const d=PRAC.near({side,e:side>0?z.hi:z.lo},p);if(d>=PRAC.MIN&&d<=PRAC.MAX)(S.near||=[]).push({t,s,side,p,lo:z.lo,hi:z.hi,n:z.n,next:o?[o.lo,o.hi]:null,v:Math.round(v),why:PRAC.why(side,z,o)})}
+      if(P)C.push({zo:z,s,side,...P,p,ch:p/c[i-96][4]-1,v:Math.round(v),n:z.n})}}
+  const N=PRAC.fresh(C,[...S.open,...S.done],t,btc);if(N.length){const M=LAB.market(t,X);for(const k of N){const z=C.find(c=>c.s===k.s&&c.side===k.side).zo,h=PRAC.CHANCE[k.g];Object.assign(k,{b:+k.b.toFixed(5),c:+k.c.toFixed(5),ver:VER,code:CODE,lo:z.lo,hi:z.hi,pr:{fill:h[0],tp1:h[1],win:h[2]},m0:M,c0:LAB.context(k,z,t,X,M,levels)})}}S.open.push(...N);(S.born||=[]).push(...N);
   if(t%86400===0)for(const s in X){const c=X[s].c,i=at(c,t-Q);if(i<96||c[i-96][0]!==t-Q-86400)continue;const m=c[i][4]/c[i-96][4]-1;if(Math.abs(m)>=.2){let v=0;for(let j=i-95;j<=i;j++)v+=c[j][5];(S.movers||=[]).push({t,s,move:+m.toFixed(4),v:Math.round(v),cards:[...S.open,...S.done].filter(k=>k.s===s&&k.t>t-86400&&k.t<=t).map(k=>[k.id,k.side,k.r?.w||'WAIT'])})}}
   return C.length}
 
@@ -28,7 +29,7 @@ async function main(){
   if(from>st.last)(st.gaps||=[]).push([st.last,from]);
   const S={open:read('open.json',[]),done:[]},months={};for(const f of fs.existsSync(file('all'))?fs.readdirSync(file('all')).sort():[])if(f.endsWith('.jsonl'))for(const l of fs.readFileSync(file('all/'+f),'utf8').split('\n'))if(l)S.done.push(JSON.parse(l));
   S.open=S.open.map(PRAC.full);S.done=S.done.map(PRAC.full);
-  const rwa=new Set((await get('contracts?productType=usdt-futures')).filter(x=>x.isRwa==='YES').map(x=>x.symbol)),A=(await get('tickers?productType=USDT-FUTURES')).filter(x=>x.symbol.endsWith('USDT')&&!rwa.has(x.symbol)&&!STABLE.has(x.symbol.slice(0,-4)));
+  const CT=await get('contracts?productType=usdt-futures'),rwa=new Set(CT.filter(x=>x.isRwa==='YES').map(x=>x.symbol)),A=(await get('tickers?productType=USDT-FUTURES')).filter(x=>x.symbol.endsWith('USDT')&&!rwa.has(x.symbol)&&!STABLE.has(x.symbol.slice(0,-4)));
   const tickAt=Math.floor(clock()),need={BTC:from-7.1*86400,ETH:from-7.1*86400},say=(s,t)=>need[s]=Math.min(need[s]??1e12,t),big=new Set();for(const x of A)if(+x.usdtVolume>=MINV*.7){const s=x.symbol.slice(0,-4);big.add(s);say(s,from-86400)}
   const ripe=S.done.filter(k=>!k.mat&&k.r.w!=='NODATA'&&T>=k.t+PRAC.RIPE&&T-k.t<9.3*86400).slice(0,30);for(const k of ripe){say(k.s,k.t-86400)}
   const late=S.done.filter(k=>JOUR.traded(k)&&!k.af&&T-k.r.at<9*86400&&T>=k.r.at+86400);for(const k of S.open)say(k.s,k.t);for(const k of late)say(k.s,k.r.at);
@@ -38,7 +39,7 @@ async function main(){
   let steps=0,seen=0;for(let t=from+Q;t<=T;t+=Q){seen=step(t,X,S);steps++}
   const seenAt=Math.floor(clock()),tick=Object.fromEntries(A.map(x=>[x.symbol.slice(0,-4),x])),soft=async f=>{try{return await f()}catch{return null}};
   // when did the run before really publish? (time of its commit): the true time of its new cards and new places
-  const CT=+process.env.SEEN||0;if(CT)for(const k of[...S.open,...S.done])if(k.ver>=3){if(k.pub&&!k.pc&&!S.born?.includes(k))k.pc=CT;if(k.pt&&!k.ps)k.ps=CT}
+  const pushed=+process.env.SEEN||0;if(pushed)for(const k of[...S.open,...S.done])if(k.ver>=3){if(k.pub&&!k.pc&&!S.born?.includes(k))k.pc=pushed;if(k.pt&&!k.ps)k.ps=pushed}
   // new cards first, every second counts: what only the moment itself can show (order book, open interest, funding), with the time it was looked at, and who bought and sold until the signal
   const oi=read('oi.json',{h:[],o:{}}),hr=Math.floor(T/3600);if(oi.h.at(-1)!==hr){oi.h.push(hr);for(const s of big)(oi.o[s]||=Array(oi.h.length-1).fill(null)).push(+tick[s]?.holdingAmount||null);for(const s in oi.o)while(oi.o[s].length<oi.h.length)oi.o[s].push(null);while(oi.h.length>26){oi.h.shift();for(const s in oi.o)oi.o[s].shift()}for(const s in oi.o)if(oi.o[s].every(x=>x===null))delete oi.o[s]}
   const old=(s,h)=>{const i=oi.h.indexOf(hr-h),x=oi.o[s]?.[i],y=+tick[s]?.holdingAmount;return x>0&&y>0?+(y/x-1).toFixed(4):null},nr=x=>x!==undefined&&x!==null&&x!==''&&Number.isFinite(+x)?+x:null;
@@ -75,6 +76,8 @@ async function main(){
   // the first page of every card, written once and never changed; every line carries the fingerprint of the line before
   if(S.born?.length){fs.mkdirSync(file('born'),{recursive:true});let h=st.hash||'start',out={};for(const k of S.born){const{r,ch,...b}=k,l=JSON.stringify(b);h=createHash('sha256').update(h+l).digest('hex').slice(0,16);(out[new Date(k.t*1000).toISOString().slice(0,7)]??=[]).push(JSON.stringify({...b,h}))}st.hash=h;for(const m in out)fs.appendFileSync(file(`born/${m}.jsonl`),out[m].join('\n')+'\n');for(const k of S.born){delete k.m0;delete k.n0;delete k.f0;delete k.av}}      // the market and the order book stay in that record, found by the id
   if(S.movers?.length)fs.appendFileSync(file('movers.jsonl'),S.movers.map(x=>JSON.stringify(x)).join('\n')+'\n');fs.writeFileSync(file('oi.json'),JSON.stringify(oi)+'\n');
+  // the memory for later algorithms: it may fail or be slow, the cards go out anyway. After the first records: it must not touch them
+  let memo=[];try{memo=await Promise.race([TAPE({D,T,A,C:CT,X,S,E,every,ML,MI,FAM,PRAC,get,pool,soft,trades:LAB.trades,clock,code:CODE,fills:tape}),new Promise(r=>setTimeout(()=>r(['slower than 45 seconds']),45000).unref())])}catch(e){memo=[e.message]}if(memo.length)console.log('memory:',memo.join(' | '));st.memo=memo.length?memo:undefined;
   S.done.sort((a,b)=>a.r.at-b.r.at||(a.id<b.id?-1:1));for(const k of S.done)(months[new Date(k.r.at*1000).toISOString().slice(0,7)]??=[]).push(JSON.stringify(k));
   fs.mkdirSync(file('all'),{recursive:true});for(const m in months)fs.writeFileSync(file(`all/${m}.jsonl`),months[m].join('\n')+'\n');
   const K=[...S.open,...S.done],W=S.done.filter(PRAC.won),lab=LAB.summary(K,T,FAM.NAMES,PRAC,st.fair),wk=Math.floor((T/86400+3)/7);if(st.week!==undefined&&st.week!==wk)fs.appendFileSync(file('weeks.jsonl'),JSON.stringify({t:T,cards:K.length,lab})+'\n');st.week=wk;      // every Monday the numbers of the laboratory are kept
@@ -82,5 +85,5 @@ async function main(){
   fs.writeFileSync(file('open.json'),'[\n'+S.open.map(k=>JSON.stringify(k)).join(',\n')+'\n]\n');fs.writeFileSync(file('state.json'),JSON.stringify(st)+'\n');
   fs.writeFileSync(file('cards.json'),JSON.stringify({v:1,start:st.start,last:T,at:st.at,coins:big.size,missing:bad.length,all:K.length,waiting:S.open.filter(k=>k.r?.w!=='OPEN').length,running:S.open.filter(k=>k.r?.w==='OPEN').length,filled:W.length,sum:+W.reduce((a,k)=>a+PRAC.net(k),0).toFixed(2),kinds:ML,check:PRAC.check(K),lab,cards:K.filter(k=>k.sh&&T-k.t<400*86400).sort((a,b)=>b.t-a.t)})+'\n');
   console.log(new Date(T*1000).toISOString(),'quarters',steps,'coins',big.size,'no answer',bad.length,'near a level now',seen,'| cards: open',S.open.length,'finished',S.done.length,'shown',K.filter(k=>k.sh).length)}
-if(require.main===module)main().catch(e=>{console.error('STOPPED:',e.message);process.exit(1)});
+if(require.main===module)main().then(()=>process.exit(0)).catch(e=>{console.error('STOPPED:',e.message);process.exit(1)});
 module.exports={step,main};

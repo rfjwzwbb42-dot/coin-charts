@@ -26,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash engine/run.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: book the next run
         if: always()
         env:

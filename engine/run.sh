@@ -9,6 +9,12 @@ else git worktree add -q --detach d; git -C d checkout -q --orphan data-new; git
 [ -f d/README.md ] || printf '# Practice cards\nMade every 15 minutes by engine/engine.js from public prices. On paper, not proven, no advice.\ncards.json = what the page shows, open.json = all open cards, all/ = every finished card by month.\n' > d/README.md
 [ -z "$old" ] || SEEN=$(git -C d log -1 --format=%ct); export SEEN=${SEEN:-}      # when the run before was published
 node engine/engine.js d
+# finished days of the memory (today/) go packed into branch "tape": one new file each, never changed. A file leaves the data branch only when it has really arrived there
+if [ -n "${GH_TOKEN:-}" ] && [ -d d/today ]; then for f in d/today/*; do [ -f "$f" ] || continue; n=$(basename "$f"); k=${n%-????-??-??.*}; t=${n#"$k"-}; t=${t%%.*}
+  [ "$k" != candles15 ] && [ "$t" \> "$(date -u -d '20 minutes ago' +%F)" -o "$t" = "$(date -u -d '20 minutes ago' +%F)" ] && continue
+  gzip -9nc "$f" > /tmp/z.gz; p="$k/${t%-*}/$n.gz"; printf '{"message":"%s %s","branch":"tape","content":"%s"}' "$k" "$t" "$(base64 -w0 /tmp/z.gz)" > /tmp/z.json
+  gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$p" --input /tmp/z.json --silent 2>/dev/null || true
+  [ "$(gh api "repos/$GITHUB_REPOSITORY/contents/$p?ref=tape" --jq .sha 2>/dev/null)" = "$(git hash-object /tmp/z.gz)" ] && rm "$f" && echo "sent: $p" || echo "NOT sent, tried again next time: $p"; done; fi
 cd d; git add -A; if git diff --cached --quiet; then echo "no change"; exit 0; fi
 day="cards $(date -u +%F)"
 if [ -z "$old" ]; then git commit -q -m "$day"; git push -q origin HEAD:refs/heads/data
