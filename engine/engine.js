@@ -24,7 +24,7 @@ function step(t,X,S){
   return C.length}
 
 async function main(){
-  const clock=()=>+process.env.NOW||Date.now()/1000,st=read('state.json',{v:1,start:START,last:START-Q,runs:0}),early=st.last+Q+25-clock();if(!process.env.NOW&&early>0&&early<=300)await wait(early*1000);      // the next quarter closes within 5 minutes: wait for it, then every card is written down about a minute after its signal
+  const clock=()=>+process.env.NOW||Date.now()/1000,st=read('state.json',{v:1,start:START,last:START-Q,runs:0}),early=st.last+Q+25-clock();if(!process.env.NOW&&early>0&&early<=900)await wait(early*1000);      // this quarter is done already: wait for the end of the next one, then every card is written down about a minute after its signal
   const now=clock(),T=Math.floor((now-20)/Q)*Q,from=Math.max(st.last,T-5*86400);if(T<=st.last)return console.log('nothing new');
   if(from>st.last)(st.gaps||=[]).push([st.last,from]);
   const S={open:read('open.json',[]),done:[]},months={};for(const f of fs.existsSync(file('all'))?fs.readdirSync(file('all')).sort():[])if(f.endsWith('.jsonl'))for(const l of fs.readFileSync(file('all/'+f),'utf8').split('\n'))if(l)S.done.push(JSON.parse(l));

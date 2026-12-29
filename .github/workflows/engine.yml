@@ -21,7 +21,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     environment: ${{ inputs.booked && 'quarter' || 'now' }}
     steps:
       - uses: actions/checkout@v4
