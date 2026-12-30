@@ -23,7 +23,8 @@ elif [ "$(git log -1 --format=%s)" = "$day" ]; then git commit -q --amend -m "$d
 else git commit -q -m "$day"; git push -q origin HEAD:refs/heads/data; fi
 # the cards are out. Now the watch on open trades (watch.js), in peace; when it fails or takes longer than 75 seconds, nothing else changes. The second push keeps the time of the first one (author date = when the cards were published)
 if [ -f ../engine/watch.js ]; then timeout 75 node ../engine/watch.js . || echo "watch: no full record this time"
-  [ ! -f ../engine/moves.js ] || timeout 60 node ../engine/moves.js . || echo "moves: nothing written this time"; git add -A      # the fast moves of the market, for the page (alerts.json)
+  [ ! -f ../engine/moves.js ] || timeout 60 node ../engine/moves.js . || echo "moves: nothing written this time"
+  [ ! -f ../engine/events.js ] || timeout 60 node ../engine/events.js . || echo "events: nothing written this time"; git add -A      # the fast moves of the market, and the events, for the page (alerts.json, events.json)
   if ! git diff --cached --quiet; then now=$(git rev-parse HEAD); git commit -q --amend --no-edit; git push -q --force-with-lease=refs/heads/data:"$now" origin HEAD:refs/heads/data || echo "watch: not pushed"; fi; fi
 # GitHub sometimes starts us many minutes late. Then one more round in the same job: it waits for the end of the next quarter, and the runs are in step again at once
 late=$(( $(date +%s) % 900 )); if [ -z "${AGAIN:-}" ] && [ "$late" -gt 240 ]; then echo "$late seconds after the quarter: once more"; AGAIN=1 exec bash "$SELF"; fi
