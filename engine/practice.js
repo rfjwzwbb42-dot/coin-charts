@@ -27,6 +27,8 @@ const PRAC={
   fill:k=>k.r?.f===undefined?null:k.m1?.f??k.fm??k.r.f,      // the minute the order was triggered (r.f alone is the start of the quarter of an hour)
   hand(k){                                       // could a person have placed the order? record = counted from the moment the card was written down (as if every card had been shown), page = from the moment it really stood on the page; null = it never did
     const f=PRAC.fill(k),see=k.pt?(k.ps||k.pt)+PRAC.SEE:null,ok=t=>f===null||f>=t+PRAC.ACT;return{f,see,record:k.pub?ok(k.pc||k.pub):null,page:see===null?null:ok(see)}},
+  could(k){                                      // could the order still be placed when the card was written down? Only then it teaches the engine whose cards stand on the page (since 30 Dec 2026, before the first card was ripe). Not known (the first cards of 28 Dec) = no
+    const f=PRAC.fill(k);return f===null||!!k.pub&&f>=(k.pc||k.pub)},
   learn(K){                                      // K = all cards, shown or not -> {kind: {n, avg, x}}
     const D={},o={};for(const k of K)if(PRAC.won(k)){const d=(D[k.g]??={})[Math.floor(k.t/86400)]??=[0,0];d[0]++;d[1]+=PRAC.net(k)}
     for(const g in D){let w=0,s=0,n=0,q=0;for(const[c,u]of Object.values(D[g])){const m=Math.min(c,PRAC.DAY);w+=m;s+=m*u/c;n+=c;q+=u}o[g]={n,avg:q/n,x:(PRAC.START[g]*PRAC.WEIGHT+s)/(PRAC.WEIGHT+w)}}return o},
