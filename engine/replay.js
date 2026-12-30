@@ -1,0 +1,21 @@
+// Every choice of all 24 engines, played again (30 Dec 2026). Anybody can run it, no key needed:
+//   git clone --depth 1 -b data <this repository> data; git clone --depth 1 -b tape <this repository> tape; node engine/replay.js data tape
+// It reads the recorded lists of possible cards (decisions: every run since 29 Dec 2026, 00:30 UTC), uses the same limits and the original random numbers, and compares with the places written on the cards.
+// NO profit is read: of every card only the plan, the minute of the trigger and the moment it ended. Money is thrown away when the file is opened.
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),near=f=>require(fs.existsSync(path.join(__dirname,f))?path.join(__dirname,f):path.join(__dirname,'..',f)),PRAC=near('practice.js'),FAM=near('family.js');
+const lines=f=>(f.endsWith('.gz')?zlib.gunzipSync(fs.readFileSync(f)).toString():fs.readFileSync(f,'utf8')).split('\n').filter(Boolean).map(l=>JSON.parse(l)),walk=d=>!fs.existsSync(d)?[]:fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)]);
+function load(data,tape){
+  const K=new Map();for(const k of[...walk(path.join(data,'all')).flatMap(lines),...JSON.parse(fs.readFileSync(path.join(data,'open.json'),'utf8'))])K.set(k.id,{id:k.id,s:k.s,side:k.side,t:k.t,v:k.v,g:k.g,b:k.b,pub:k.pub,en:k.en||{},end:PRAC.end(k)?k.r.at:null,expired:k.r?.w==='EXPIRED',f:PRAC.minute(k)});
+  const D=new Map();for(const f of[...walk(path.join(tape,'decisions')),...walk(path.join(data,'today'))])if(path.basename(f).startsWith('decisions-'))for(const d of lines(f))D.set(d.T,d);return{K,D:[...D.values()].sort((a,b)=>a.T-b.T)}}
+const free=(k,T)=>k.end!==null&&(k.expired?T>k.end:T>=k.end);      // an order that expires is seen one quarter later: its last candle must close first
+const blind=(k,i)=>FAM.rng(k.t+i*7919+k.id.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))();
+// play one engine: start = the cards it already held when the memory began; back = is a place that came after the trigger given back at the next run?
+function play(K,D,n,start,back){const took=new Map(start.map(k=>[k.id,0])),bad=new Set();for(const d of D){const score=typeof n==='number'?k=>blind(k,n):k=>n==='L'?d.learning[k.g]:n==='I'?d.fast[k.g]:PRAC.START[k.g],live=[...took.keys()].filter(x=>!(back&&bad.has(x))).map(x=>K.get(x)).filter(k=>!free(k,d.T)),E=d.could.map(c=>K.get(c[0])).filter(k=>k&&!took.has(k.id)&&(n!=='W'||PRAC.wind(k)));
+  for(const k of PRAC.choose(E,live,score)){took.set(k.id,d.T);if(k.f!==null&&k.f<d.at+8)bad.add(k.id)}}return{took,bad}}
+function replay(K,D,back=true){const T0=D[0].T,o={};for(const n of['L','F','I','W',...Array(20).keys()]){const has=k=>typeof n==='number'?k.en.R?.includes(n):k.en[n],mine=[...K.values()].filter(has),real=new Set(mine.map(k=>k.id)),early=mine.filter(k=>typeof n==='number'?k.t<T0:k.en[n]<T0).slice(0,14);let best=null;
+    // which cards did it hold at the beginning? For the blind ones the hour is not written down, so every combination is tried
+    for(let m=typeof n==='number'?0:(1<<early.length)-1;m<1<<early.length;m++){const s=early.filter((_,j)=>m>>j&1);if(s.filter(k=>!free(k,T0)).length>PRAC.SHOW)continue;const p=play(K,D,n,s,back),miss=[...real].filter(x=>!p.took.has(x)),more=[...p.took.keys()].filter(x=>!real.has(x));if(!best||miss.length+more.length<best.miss.length+best.more.length)best={chosen:real.size,miss,more,late:[...p.bad]};if(!miss.length&&!more.length)break}o[n]=best}return o}
+module.exports={load,play,replay};
+if(require.main===module){const{K,D}=load(process.argv[2],process.argv[3]),o=replay(K,D),V=Object.entries(o),iso=t=>new Date(t*1e3).toISOString().slice(0,16);console.log(`${D.length} runs, ${iso(D[0].T)} to ${iso(D.at(-1).T)} UTC`);
+  for(const[w,L]of[['the four named engines',V.filter(x=>isNaN(x[0]))],['the 20 blind ones',V.filter(x=>!isNaN(x[0]))]])console.log(`${w}: ${L.reduce((s,x)=>s+x[1].chosen,0)} choices, ${L.reduce((s,x)=>s+x[1].miss.length,0)} not explained, ${L.reduce((s,x)=>s+x[1].more.length,0)} should have been made and were not, ${L.reduce((s,x)=>s+x[1].late.length,0)} came after the trigger (they count for nothing and give the place back)`);
+  for(const[n,x]of V)if(x.miss.length||x.more.length)console.log('  engine',n,'not explained',x.miss,'missing',x.more)}

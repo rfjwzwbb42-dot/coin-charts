@@ -29,6 +29,9 @@ const PRAC={
     const f=PRAC.fill(k),see=k.pt?(k.ps||k.pt)+PRAC.SEE:null,ok=t=>f===null||f>=t+PRAC.ACT;return{f,see,record:k.pub?ok(k.pc||k.pub):null,page:see===null?null:ok(see)}},
   could(k){                                      // could the order still be placed when the card was written down? Only then it teaches the engine whose cards stand on the page (since 30 Dec 2026, before the first card was ripe). Not known (the first cards of 28 Dec) = no
     const f=PRAC.fill(k);return f===null||!!k.pub&&f>=(k.pc||k.pub)},
+  minute:k=>k.m1?.f??k.fm??null,                   // the minute of the trigger, only when it is known
+  since:(k,n)=>typeof n==='number'?k.en.Q?.[k.en.R.indexOf(n)]??k.pub:k.en[n],      // when did the engine n (L, F, I, W or the number of a blind one) take this card?
+  void(k,n){const f=PRAC.minute(k);return f!==null&&f<PRAC.since(k,n)},      // triggered before the engine took it: counts for nobody, and since 30 Dec 2026, 09:00 UTC the place is given back at the next run
   learn(K){                                      // K = all cards, shown or not -> {kind: {n, avg, x}}
     const D={},o={};for(const k of K)if(PRAC.won(k)){const d=(D[k.g]??={})[Math.floor(k.t/86400)]??=[0,0];d[0]++;d[1]+=PRAC.net(k)}
     for(const g in D){let w=0,s=0,n=0,q=0;for(const[c,u]of Object.values(D[g])){const m=Math.min(c,PRAC.DAY);w+=m;s+=m*u/c;n+=c;q+=u}o[g]={n,avg:q/n,x:(PRAC.START[g]*PRAC.WEIGHT+s)/(PRAC.WEIGHT+w)}}return o},
