@@ -31,7 +31,7 @@ jobs:
       group: engine
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,4 +49,6 @@ jobs:
           case "$BOOKED" in *[!0-9]*) BOOKED="";; esac
           if [ -n "$BOOKED" ] && [ $((now - BOOKED)) -lt 420 ]; then echo "SAFETY STOP: started $((now - BOOKED)) s after booking, the wait timer is not set. No new booking."; exit 0; fi
           for s in waiting queued pending; do n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow engine.yml --status "$s" --limit 5 --json databaseId --jq length); if [ "${n:-0}" -gt 0 ]; then echo "already booked ($s)"; exit 0; fi; done      # one chain, never two
-          gh workflow run engine.yml --repo "$GITHUB_REPOSITORY" --ref main -f booked="$now"
+          # GitHub sometimes answers with an error (31 Dec 2026, 14:01: one HTTP 500 stopped the chain for 3 hours). So: 8 tries in 5 minutes. When even that fails, this job does the next quarter itself and tries again
+          book() { for i in 1 2 3 4 5 6 7 8; do if gh workflow run engine.yml --repo "$GITHUB_REPOSITORY" --ref main -f booked="$(date +%s)"; then echo "booked, try $i"; return 0; fi; sleep $((i * 10)); done; return 1; }
+          for round in 1 2; do if book; then exit 0; fi; echo "no booking possible, this job does the next quarter itself"; sleep $(( 900 - $(date +%s) % 900 + 60 )); bash engine/run.sh || true; done; book
