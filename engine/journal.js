@@ -26,6 +26,9 @@ const J={
     return{n:T.length,won:W.length,sum:s,avg:avg(T),win:avg(W),loss:avg(L),factor:L.length&&sum(L)<0?sum(W)/-sum(L):NaN,R:avg(T,J.R),best:T.length?Math.max(...T.map(k=>k.r.usd)):NaN,worst:T.length?Math.min(...T.map(k=>k.r.usd)):NaN,fall,run:worst,
       time:avg(T,k=>J.out(k)-J.in(k)),tp1:M.filter(J.tp1).length,tpn:M.length,back:M.filter(k=>J.tp1(k)&&!(k.r.usd>0)).length,need:W.length&&L.length?-avg(L)/(avg(W)-avg(L)):NaN,
       ends:Object.fromEntries(Object.keys(J.WORD).map(w=>[w,K.filter(k=>k.r?.w===w).length]))}},
+  account(K,now){                                // finished and open apart, and together. now(coin) = the price now. By hand: only cards that stood on the page, by the page's own rule -> {fin, open, both, hand: {fin, open, both}, fast}
+    const A=f=>{const T=K.filter(k=>J.traded(k)&&f(k)),O=K.filter(k=>k.r?.w==='OPEN'&&now(k.s)>0&&f(k)),s=T.reduce((a,k)=>a+k.r.usd,0),l=O.reduce((a,k)=>a+P.usd(k,now(k.s)),0);return{fin:{n:T.length,won:T.filter(k=>k.r.usd>0).length,sum:s},open:{n:O.length,sum:l},both:{n:T.length+O.length,sum:s+l}}},
+      hand=typeof PRAC!=='undefined'?PRAC.hand:require('./practice.js').hand,page=k=>k.pt?hand(k).page:null;return{...A(()=>true),hand:A(k=>page(k)===true),fast:A(k=>page(k)===false)}},
   span:s=>s<5400?Math.max(1,Math.round(s/60))+' minutes':s<129600?(s/3600).toFixed(1)+' hours':(s/86400).toFixed(1)+' days',
   after(k,c){                                    // c = 15-minute candles -> what the price did in the 24 hours after a trade was closed, seen from the entry: b = best, w = worst, g = did it reach the target?
     const L=c.filter(r=>r[0]>=k.r.at&&r[0]<k.r.at+86400);if(L.length<90)return null;const g=k.side,b=Math.max(...L.map(r=>g*((g>0?r[2]:r[3])/k.e-1))),w=Math.min(...L.map(r=>g*((g>0?r[3]:r[2])/k.e-1)));return{b:+b.toFixed(5),w:+w.toFixed(5),g:b>=k.tp}},
