@@ -55,6 +55,10 @@ const SCAN={
     const o=[];for(const e of E)if(e.s===s&&now-e.t<SCAN.OLD){o.push([e.t,'alert',e.p,e]);if(e.tb)o.push([e.tb,'back',NaN,e]);if(e.wo)o.push([e.wo,'on',NaN,e])}return o.sort((a,b)=>a[0]-b[0])},
   pulse(R,m,ok=SCAN.SIZE.ok){                                    // the whole market in one picture: 13 columns from -3% to +3%
     const x=R.filter(r=>ok(r.v)).map(r=>r.d[m]).filter(Number.isFinite),B=Array(13).fill(0),w={1:.001,5:.002,15:.003,60:.005}[m];
-    for(const v of x)B[Math.max(0,Math.min(12,Math.round(v/w)+6))]++;return{n:x.length,up:x.filter(v=>v>0).length,med:SCAN.med(x),B,w}}
+    for(const v of x)B[Math.max(0,Math.min(12,Math.round(v/w)+6))]++;return{n:x.length,up:x.filter(v=>v>0).length,med:SCAN.med(x),B,w}},
+  FEE:.004,                                      // what such a quick trade costs with fees and bad fills, in all
+  follow(S){                                     // S = the engine's record of fast moves {live, thin: {h1: [n, further on, sum]}} -> what following every one of them gave on average, before costs. null = fewer than 100 with a result after 4 hours
+    const o={};for(const h of['h1','h4','h24']){let n=0,s=0;for(const g of['live','thin'])if(S?.[g]?.[h]){n+=S[g][h][0];s+=S[g][h][2]}o[h]={n,avg:n?s/n:NaN}}
+    return o.h4.n<100?null:{...o,paid:['h1','h4','h24'].some(h=>o[h].n>=100&&o[h].avg>SCAN.FEE)}}
 };
 if(typeof module!=='undefined')module.exports=SCAN;
