@@ -1,0 +1,77 @@
+{"t":1798848000,"s":"INJ","side":-1,"p":4.8,"lo":4.834,"hi":4.867,"n":3,"next":[4.744,4.795],"v":3135857,"why":"target too near"}
+{"t":1798848000,"s":"AKT","side":-1,"p":0.3354,"lo":0.3372,"hi":0.3383,"n":3,"next":[0.3314,0.3353],"v":286883,"why":"target too near"}
+{"t":1798848900,"s":"LTC","side":1,"p":38.74,"lo":38.04,"hi":38.37,"n":2,"next":[38.93,39.02],"v":1619704,"why":"target too near"}
+{"t":1798848900,"s":"LTC","side":-1,"p":38.74,"lo":38.93,"hi":39.02,"n":2,"next":[38.04,38.37],"v":1619704,"why":"target too near"}
+{"t":1798848900,"s":"FIL","side":1,"p":0.4217,"lo":0.4151,"hi":0.4191,"n":3,"next":[0.4257,0.4294],"v":2066240,"why":"target too near"}
+{"t":1798848900,"s":"FIL","side":-1,"p":0.4217,"lo":0.4257,"hi":0.4294,"n":2,"next":[0.4151,0.4191],"v":2066240,"why":"target too near"}
+{"t":1798848900,"s":"ATOM","side":-1,"p":0.8791,"lo":0.8833,"hi":0.8916,"n":3,"next":null,"v":924215,"why":"no level on the other side"}
+{"t":1798848900,"s":"CFX","side":1,"p":0.02749,"lo":0.02703,"hi":0.02725,"n":2,"next":[0.02764,0.02784],"v":263032,"why":"target too near"}
+{"t":1798848900,"s":"CFX","side":-1,"p":0.02749,"lo":0.02764,"hi":0.02784,"n":2,"next":[0.02703,0.02725],"v":263032,"why":"target too near"}
+{"t":1798848900,"s":"SEI","side":-1,"p":0.02856,"lo":0.02879,"hi":0.0291,"n":2,"next":[0.02784,0.02813],"v":761284,"why":"target less than twice the stop"}
+{"t":1798848900,"s":"W","side":-1,"p":0.005784,"lo":0.005826,"hi":0.00591,"n":2,"next":null,"v":761835,"why":"no level on the other side"}
+{"t":1798848900,"s":"NAORIS","side":-1,"p":0.01767,"lo":0.01779,"hi":0.01805,"n":3,"next":[0.01735,0.01738],"v":324345,"why":"target less than twice the stop"}
+{"t":1798848900,"s":"ASTER","side":1,"p":0.3823,"lo":0.3763,"hi":0.3787,"n":2,"next":[0.3847,0.3852],"v":415197,"why":"target too near"}
+{"t":1798848900,"s":"ASTER","side":-1,"p":0.3823,"lo":0.3847,"hi":0.3852,"n":2,"next":[0.3763,0.3787],"v":415197,"why":"target too near"}
+{"t":1798849800,"s":"PEPE","side":1,"p":0.0000034462,"lo":0.0000034296,"hi":0.0000034355,"n":2,"next":[0.0000035101,0.0000035319],"v":13206767,"why":"target too near"}
+{"t":1798849800,"s":"BGB","side":-1,"p":1.1805,"lo":1.1845,"hi":1.1916,"n":3,"next":null,"v":567284,"why":"no level on the other side"}
+{"t":1798850700,"s":"JASMY","side":-1,"p":0.002497,"lo":0.002509,"hi":0.002538,"n":5,"next":null,"v":244258,"why":"no level on the other side"}
+{"t":1798850700,"s":"SEI","side":1,"p":0.02832,"lo":0.02784,"hi":0.02813,"n":2,"next":[0.02879,0.0291],"v":838625,"why":"target less than twice the stop"}
+{"t":1798850700,"s":"STRK","side":-1,"p":0.071483,"lo":0.071711,"hi":0.073729,"n":3,"next":[0.068417,0.070487],"v":11697308,"why":"target too near"}
+{"t":1798850700,"s":"JTO","side":1,"p":0.1611,"lo":0.1584,"hi":0.1597,"n":2,"next":[0.1621,0.1627],"v":593712,"why":"target too near"}
+{"t":1798850700,"s":"JTO","side":-1,"p":0.1611,"lo":0.1621,"hi":0.1627,"n":2,"next":[0.1584,0.1597],"v":593712,"why":"target too near"}
+{"t":1798850700,"s":"MORPHO","side":1,"p":1.3828,"lo":1.3571,"hi":1.3781,"n":4,"next":[1.4222,1.4428],"v":345861,"why":"target less than twice the stop"}
+{"t":1798850700,"s":"APR","side":-1,"p":0.02048,"lo":0.02062,"hi":0.02099,"n":2,"next":null,"v":263749,"why":"no level on the other side"}
+{"t":1798851600,"s":"GRASS","side":1,"p":0.3349,"lo":0.32565,"hi":0.3321,"n":5,"next":[0.34064,0.3469],"v":440486,"why":"target less than twice the stop"}
+{"t":1798851600,"s":"USUAL","side":-1,"p":0.0095,"lo":0.00956,"hi":0.00962,"n":2,"next":null,"v":208049,"why":"no level on the other side"}
+{"t":1798852500,"s":"1MBABYDOGE","side":-1,"p":0.0002077,"lo":0.0002095,"hi":0.0002115,"n":4,"next":[0.000207,0.0002072],"v":269634,"why":"target too near"}
+{"t":1798852500,"s":"SOMI","side":1,"p":0.173,"lo":0.1692,"hi":0.172,"n":3,"next":[0.1731,0.176],"v":345156,"why":"target too near"}
+{"t":1798852500,"s":"AXIS","side":-1,"p":0.06701,"lo":0.06724,"hi":0.06914,"n":2,"next":null,"v":494371,"why":"no level on the other side"}
+{"t":1798853400,"s":"1MBABYDOGE","side":1,"p":0.0002079,"lo":0.000207,"hi":0.0002072,"n":2,"next":[0.0002095,0.0002115],"v":274940,"why":"target too near"}
+{"t":1798854300,"s":"STRK","side":1,"p":0.071001,"lo":0.068417,"hi":0.070487,"n":3,"next":[0.071711,0.073729],"v":11743196,"why":"target too near"}
+{"t":1798854300,"s":"RENDER","side":-1,"p":0.9525,"lo":0.9588,"hi":0.9691,"n":4,"next":[0.94,0.9517],"v":742855,"why":"target too near"}
+{"t":1798854300,"s":"FF","side":-1,"p":0.0217,"lo":0.02187,"hi":0.0219,"n":2,"next":null,"v":313054,"why":"no level on the other side"}
+{"t":1798855200,"s":"1000BONK","side":-1,"p":0.001803,"lo":0.001817,"hi":0.001825,"n":2,"next":null,"v":500426,"why":"no level on the other side"}
+{"t":1798856100,"s":"FLUID","side":-1,"p":1.263,"lo":1.274,"hi":1.287,"n":4,"next":null,"v":3182788,"why":"no level on the other side"}
+{"t":1798857000,"s":"KGEN","side":-1,"p":0.0689,"lo":0.06917,"hi":0.07016,"n":3,"next":[0.06764,0.06809],"v":350258,"why":"target too near"}
+{"t":1798858800,"s":"SOMI","side":-1,"p":0.1723,"lo":0.1731,"hi":0.176,"n":2,"next":[0.1692,0.172],"v":339260,"why":"target too near"}
+{"t":1798861500,"s":"SKYAI","side":-1,"p":0.01961,"lo":0.01969,"hi":0.02033,"n":2,"next":null,"v":11667938,"why":"no level on the other side"}
+{"t":1798863300,"s":"GRASS","side":-1,"p":0.33882,"lo":0.34064,"hi":0.3469,"n":3,"next":[0.32565,0.3321],"v":507355,"why":"target less than twice the stop"}
+{"t":1798864200,"s":"ZEN","side":1,"p":3.46,"lo":3.4,"hi":3.444,"n":4,"next":[3.499,3.547],"v":439486,"why":"target too near"}
+{"t":1798866000,"s":"EGLD","side":-1,"p":2.287,"lo":2.299,"hi":2.344,"n":3,"next":[2.195,2.207],"v":369783,"why":"target less than twice the stop"}
+{"t":1798866000,"s":"ASTR","side":1,"p":0.003294,"lo":0.00325,"hi":0.003275,"n":2,"next":[0.0033,0.00332],"v":506960,"why":"target too near"}
+{"t":1798866000,"s":"SKY","side":1,"p":0.04211,"lo":0.04149,"hi":0.04171,"n":2,"next":[0.04219,0.04259],"v":207922,"why":"target too near"}
+{"t":1798866900,"s":"GLM","side":1,"p":0.0764,"lo":0.076,"hi":0.0761,"n":2,"next":[0.0772,0.078],"v":206906,"why":"target too near"}
+{"t":1798867800,"s":"ETC","side":-1,"p":4.415,"lo":4.432,"hi":4.48,"n":2,"next":null,"v":1043712,"why":"no level on the other side"}
+{"t":1798867800,"s":"ASTR","side":-1,"p":0.003285,"lo":0.0033,"hi":0.00332,"n":3,"next":[0.00325,0.003275],"v":507962,"why":"target too near"}
+{"t":1798867800,"s":"GRAM","side":-1,"p":0.6674,"lo":0.6706,"hi":0.6731,"n":2,"next":null,"v":703025,"why":"no level on the other side"}
+{"t":1798867800,"s":"JUP","side":1,"p":0.1802,"lo":0.1768,"hi":0.1792,"n":3,"next":[0.1839,0.1842],"v":517593,"why":"target less than twice the stop"}
+{"t":1798868700,"s":"KGEN","side":1,"p":0.06872,"lo":0.06764,"hi":0.06809,"n":3,"next":[0.06917,0.07016],"v":316753,"why":"target too near"}
+{"t":1798869600,"s":"STX","side":-1,"p":0.1648,"lo":0.1653,"hi":0.1671,"n":3,"next":null,"v":496150,"why":"no level on the other side"}
+{"t":1798870500,"s":"LAYER","side":-1,"p":0.03267,"lo":0.03294,"hi":0.03306,"n":2,"next":[0.03218,0.03265],"v":780627,"why":"target too near"}
+{"t":1798871400,"s":"LAYER","side":1,"p":0.03284,"lo":0.03218,"hi":0.03265,"n":4,"next":[0.03294,0.03306],"v":780834,"why":"target too near"}
+{"t":1798872300,"s":"WET","side":-1,"p":0.03354,"lo":0.03365,"hi":0.03406,"n":4,"next":null,"v":250783,"why":"no level on the other side"}
+{"t":1798872300,"s":"MARSCOIN","side":-1,"p":0.03541,"lo":0.03564,"hi":0.03602,"n":2,"next":[0.03413,0.03488],"v":845392,"why":"target too near"}
+{"t":1798873200,"s":"SPACE","side":-1,"p":0.002852,"lo":0.002861,"hi":0.002905,"n":3,"next":null,"v":331121,"why":"no level on the other side"}
+{"t":1798873200,"s":"PRL","side":-1,"p":0.0744,"lo":0.0749,"hi":0.0762,"n":2,"next":[0.0728,0.0743],"v":1396706,"why":"target too near"}
+{"t":1798874100,"s":"BSB","side":-1,"p":0.0545,"lo":0.05488,"hi":0.05566,"n":3,"next":null,"v":232763,"why":"no level on the other side"}
+{"t":1798874100,"s":"PRL","side":1,"p":0.0765,"lo":0.0749,"hi":0.0762,"n":2,"next":[0.0771,0.0788],"v":1421251,"why":"target too near"}
+{"t":1798875000,"s":"TIA","side":-1,"p":0.2336,"lo":0.2357,"hi":0.2387,"n":2,"next":[0.2264,0.2294],"v":1863768,"why":"target less than twice the stop"}
+{"t":1798875900,"s":"ENA","side":1,"p":0.11353,"lo":0.11105,"hi":0.11287,"n":2,"next":[0.11462,0.11614],"v":20668357,"why":"target too near"}
+{"t":1798875900,"s":"ENA","side":-1,"p":0.11353,"lo":0.11462,"hi":0.11614,"n":4,"next":[0.11105,0.11287],"v":20668357,"why":"target too near"}
+{"t":1798875900,"s":"CRO","side":-1,"p":0.03027,"lo":0.03038,"hi":0.0305,"n":2,"next":null,"v":267117,"why":"no level on the other side"}
+{"t":1798876800,"s":"BCH","side":1,"p":174.6,"lo":171.43,"hi":173.24,"n":4,"next":[177.63,178.67],"v":2060037,"why":"target less than twice the stop"}
+{"t":1798876800,"s":"TIA","side":1,"p":0.2317,"lo":0.2264,"hi":0.2294,"n":2,"next":[0.2357,0.2387],"v":1865103,"why":"target less than twice the stop"}
+{"t":1798876800,"s":"TNSR","side":-1,"p":0.01168,"lo":0.01172,"hi":0.01181,"n":2,"next":null,"v":366718,"why":"no level on the other side"}
+{"t":1798876800,"s":"MARSCOIN","side":1,"p":0.03522,"lo":0.03413,"hi":0.03488,"n":4,"next":[0.03564,0.03602],"v":833200,"why":"target too near"}
+{"t":1798877700,"s":"ETH","side":1,"p":1519.74,"lo":1497.42,"hi":1508.49,"n":2,"next":[1520.42,1525.2],"v":1030520729,"why":"target too near"}
+{"t":1798879500,"s":"KAVA","side":1,"p":0.02488,"lo":0.02444,"hi":0.02474,"n":5,"next":[0.02493,0.02523],"v":384811,"why":"target too near"}
+{"t":1798879500,"s":"VVV","side":1,"p":34.829,"lo":33.891,"hi":34.558,"n":2,"next":null,"v":6765576,"why":"no level on the other side"}
+{"t":1798881300,"s":"ENJ","side":1,"p":0.01903,"lo":0.01866,"hi":0.01895,"n":2,"next":[0.01932,0.01958],"v":2871514,"why":"target too near"}
+{"t":1798882200,"s":"RIVER","side":1,"p":0.9955,"lo":0.98,"hi":0.986,"n":2,"next":null,"v":7320433,"why":"no level on the other side"}
+{"t":1798883100,"s":"FIGHT","side":-1,"p":0.017596,"lo":0.017734,"hi":0.01817,"n":2,"next":null,"v":1949604,"why":"no level on the other side"}
+{"t":1798884000,"s":"CRO","side":1,"p":0.03065,"lo":0.03038,"hi":0.0305,"n":2,"next":[0.03075,0.03093],"v":270691,"why":"target too near"}
+{"t":1798884900,"s":"API3","side":-1,"p":0.1289,"lo":0.1295,"hi":0.1296,"n":2,"next":null,"v":207317,"why":"no level on the other side"}
+{"t":1798886700,"s":"MAGMA","side":1,"p":3.17482,"lo":3.06224,"hi":3.151,"n":3,"next":null,"v":110687810,"why":"no level on the other side"}
+{"t":1798887600,"s":"C98","side":1,"p":0.00725,"lo":0.00705,"hi":0.00719,"n":2,"next":[0.00726,0.0074],"v":3242434,"why":"target too near"}
+{"t":1798888500,"s":"C98","side":-1,"p":0.00723,"lo":0.00726,"hi":0.0074,"n":2,"next":[0.00705,0.00719],"v":3192277,"why":"target too near"}
+{"t":1798888500,"s":"TRUST","side":1,"p":0.06796,"lo":0.06526,"hi":0.06762,"n":6,"next":[0.0711,0.07255],"v":376266,"why":"target less than twice the stop"}
